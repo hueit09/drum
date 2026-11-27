@@ -43,6 +43,10 @@ const cents = (a, b) => 1200 * Math.log2(a / b);
   say(r.key === 'Am' || r.key === 'C', 'A マイナーの曲 → ' + r.key + ' ' + r.mode);
   say((r.key === 'Am') === (r.mode === 'マイナー'), '見出しの長短が合っている：' + r.key + ' ' + r.mode);
   say(/約 (100|50|200) BPM/.test(r.txt), 'テンポ 100 → ' + (r.txt.match(/約 \d+ BPM/) || ['読めず'])[0]);
+  { const want = (r.txt.match(/約 (\d+) BPM/) || [])[1];
+    await p.click('#songMet'); await p.waitForTimeout(400);
+    say(await p.getAttribute('.tab[data-v="met"]', 'aria-pressed') === 'true' && await p.textContent('#mBpm') === want, '「このテンポでメトロノーム」で、そのテンポのメトロへ（' + want + '）');
+    await p.click('.tab[data-v="song"]'); await p.waitForTimeout(350); }
   // 2) ドラムだけの音源（本物のドラム音、正解あり）
   const near = (hz, list) => Math.min(...list.map(t => Math.abs(cents(hz, t))));
   const chk = (r, label) => {

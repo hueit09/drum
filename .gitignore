@@ -1,0 +1,5 @@
+tools/test/wav/
+tools/test/ev/
+tools/test/fix/
+tools/test/shots/
+tools/test/*.out

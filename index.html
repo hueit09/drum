@@ -667,7 +667,8 @@ header{padding-block:14px 12px;gap:10px}
 .tabs{box-shadow:none;border-top:1px solid var(--line);padding-top:7px;
   padding-bottom:calc(7px + env(safe-area-inset-bottom,0px))}
 .tabs i.ind{top:7px;border-radius:999px;box-shadow:none}
-.tab{font-size:12.5px;font-weight:700;letter-spacing:.01em}
+.tab{font-size:12.5px;font-weight:700;letter-spacing:.01em;flex:1 1 auto;padding:0 4px}
+@media (max-width:350px){.tab{font-size:11.5px;letter-spacing:0;padding:0 3px}}
 :root .tabs{box-shadow:none}
 
 /* 選ぶもの：選ばれているのは黒、いないのは薄い灰色 */
@@ -840,6 +841,44 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
 .ro .dev em{position:absolute;left:100%;bottom:.2em;margin-left:4px;font-weight:600}
 .ro .nn2{font-family:"Archivo",var(--mono);font-stretch:100%;font-weight:500}
 /*</SKIN>*/
+
+/* ─── メトロノーム ─── */
+.met{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;justify-items:center;padding:6px 0 4px}
+.mbeats{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:340px}
+.mb{position:relative;width:38px;height:38px;border-radius:50%;border:2px solid var(--line-hi);background:var(--card);padding:0;transition:transform .1s var(--ease),background .12s,border-color .2s}
+.mb::before{content:"";position:absolute;left:50%;bottom:6px;width:8px;margin-left:-4px;border-radius:3px;background:var(--dim);height:0;transition:height .2s var(--ease)}
+.mb[data-l="2"]::before{height:22px;background:var(--fg)}
+.mb[data-l="1"]::before{height:11px}
+.mb[data-l="0"]{border-style:dashed;opacity:.55}
+.mb.on{background:var(--acc);border-color:var(--acc);transform:scale(1.1)}
+.mb.on::before{background:var(--acc-fg)}
+.mbs{display:flex;gap:4px;justify-content:center;height:6px;margin-top:-6px}
+.mbs i{width:6px;height:6px;border-radius:50%;background:var(--line-hi);transition:background .08s}
+.mbs i.on{background:var(--acc)}
+.mbpm{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;max-width:340px}
+.mstep{width:52px;height:52px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:24px;font-weight:600;line-height:1;transition:transform .12s var(--ease);touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.mstep:active{transform:scale(.88)}
+.mval{flex:1;min-width:0;text-align:center;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.mval b{display:block;font-size:clamp(56px,19vw,84px);font-weight:800;line-height:1;letter-spacing:-.04em}
+.mval em{display:block;font-style:normal;font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--dim);margin-top:4px}
+.mrng{width:100%;max-width:340px;-webkit-appearance:none;appearance:none;height:34px;background:none;margin:0}
+.mrng::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--raise)}
+.mrng::-moz-range-track{height:6px;border-radius:3px;background:var(--raise)}
+.mrng::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:var(--acc);border:3px solid var(--card);box-shadow:var(--sh-lift)}
+.mrng::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--acc);border:3px solid var(--card)}
+.mgo2{display:flex;gap:8px;width:100%;max-width:340px}
+.mtap{flex:0 0 96px;min-height:52px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:13px;font-weight:700;letter-spacing:.04em;transition:transform .12s var(--ease);touch-action:manipulation}
+.mtap:active{transform:scale(.94)}
+.mgo{flex:1;max-width:none;min-height:52px;font-size:15px}
+.mgo[aria-pressed="true"]{background:var(--off);color:#fff}
+.msum{font-size:11.5px;color:var(--faint);text-align:center;margin:0;min-height:1.4em}
+.mcnt{display:flex;align-items:center;gap:6px}
+.mcnt button{width:44px;height:44px;flex:none;border-radius:50%;border:0;background:var(--sunk);color:var(--fg);font-size:18px;font-weight:700;line-height:1}
+.mcnt button:active{transform:scale(.9)}
+.mcnt span{min-width:4.5em;text-align:center;font-family:var(--mono);font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+.msnd{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:4px}
+.msnd .sg{flex:none;font-size:12.5px;padding:8px 4px;letter-spacing:0}
+@media (prefers-reduced-motion:reduce){.mb,.mbs i{transition:none}.mb.on{transform:none}}
 </style>
 
 </head>
@@ -874,6 +913,7 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
     <button class="tab" type="button" data-v="recipe" aria-pressed="false">レシピ</button>
     <button class="tab" type="button" data-v="kit" aria-pressed="false">キット</button>
     <button class="tab" type="button" data-v="song" aria-pressed="false">曲から</button>
+    <button class="tab" type="button" data-v="met" aria-pressed="false" aria-label="メトロノーム">メトロ</button>
     <button class="tab" type="button" data-v="doc" aria-pressed="false">説明</button>
   </div>
 
@@ -1068,6 +1108,46 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
     </div>
   </div>
 
+  <div id="vMet" hidden>
+    <div class="met">
+      <div class="mbeats" id="mBeats" role="group" aria-label="拍ごとの強さ。タップで 強い・普通・休み を切り替え"></div>
+      <div class="mbs" id="mSubs" aria-hidden="true"></div>
+      <div class="mbpm">
+        <button class="mstep" id="mDn" type="button" aria-label="テンポを下げる">−</button>
+        <div class="mval"><b id="mBpm">120</b><em>BPM</em></div>
+        <button class="mstep" id="mUp" type="button" aria-label="テンポを上げる">＋</button>
+      </div>
+      <input class="mrng" id="mRng" type="range" min="20" max="300" step="1" value="120" aria-label="テンポ">
+      <div class="mgo2">
+        <button class="mtap" id="mTap" type="button">タップ</button>
+        <button class="nextb mgo" id="mGo" type="button" aria-pressed="false">スタート</button>
+      </div>
+      <p class="msum" id="mSum" aria-live="polite"></p>
+    </div>
+    <div class="pane">
+      <div class="row">
+        <div class="cap">拍子<span class="note">上の丸をタップすると、強い・普通・休みが切り替わります</span></div>
+        <div class="mcnt">
+          <button id="mBtDn" type="button" aria-label="拍を減らす">−</button>
+          <span id="mBt">4 拍</span>
+          <button id="mBtUp" type="button" aria-label="拍を増やす">＋</button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="cap">細かく刻む</div>
+        <div class="segs" id="mSubSeg" role="group" aria-label="1拍の刻み"></div>
+      </div>
+      <div class="row">
+        <div class="cap">音<span class="note">押すと試しに鳴ります</span></div>
+        <div class="msnd" id="mSnd" role="group" aria-label="クリックの音"></div>
+      </div>
+      <div class="row">
+        <div class="cap">音量</div>
+        <input class="mrng" id="mVol" type="range" min="0" max="100" step="1" value="80" aria-label="クリックの音量">
+      </div>
+    </div>
+  </div>
+
   <div class="refs" id="vDoc" hidden>
 
     <details>
@@ -1152,6 +1232,17 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
         <p><strong>名前を付けて保存できます。</strong>現場ごとにセットは変わるので、「10/25 下北沢」のように名前を付けておくと、保存済みのチップを押すだけで呼び戻せます。同じ名前で保存すると上書きされます。20件まで持てます。</p>
         <p><strong>ぶつかる曲が残ったとき</strong>は、無理に合わせにいくより<strong>その曲だけミュートを足す</strong>方が早いです。余韻が短くなれば音程はアタックに埋もれるので、何調でも破綻しません。どれだけ短くなったかは「余韻」で数字に出ます。</p>
         <p>なお、曲のキーに合わせて張り替えるのはレコーディングの技術で、ライブでは<strong>キットの中で気持ちよく下る並び</strong>のほうが支配的に聞こえます。合わせきれなくても問題ありません。キーを決めずに作りたいときは「指定なし」を使ってください。</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>メトロノーム</summary>
+      <div class="bd">
+        <p><strong>「メトロ」タブで鳴らします。</strong>テンポは＋−（押し続けると速く進みます）、下のつまみ、または「タップ」を叩いた速さで決めます。タップは2回目から、直近の間隔の平均を取ります。2秒あけると数え直します。</p>
+        <p><strong>上の丸が拍です。</strong>タップするたびに、強い・普通・休みの順で切り替わります。休みにした拍でも、「細かく刻む」で入れた刻みは鳴るので、裏拍だけを聞く練習にも使えます。拍は1〜12まで増やせます。</p>
+        <p><strong>音は7種類です。</strong>ドラムは、毎回ハイハット、1・3拍目がキック、2・4拍目がスネアになります。ボイスは英語で「one two three four」と数え、8分は「and」、3連は「trip let」、16分は「e and a」を入れます。声は合成音声（eSpeak NG）で作ったものです。</p>
+        <p><strong>チューナーに切り替えると止まります。</strong>マイクがクリックを拾ってしまうためです。ほかのタブでは鳴り続けます。画面を閉じたり別のアプリに移ったりすると、iPhone は音の予約を止めるので、メトロノームも止まります。鳴らしている間は、対応している端末では画面が消えないようにしています。</p>
+        <p>「曲から」でテンポが読めたときは、「このテンポでメトロノーム」でそのテンポのまま移れます。</p>
       </div>
     </details>
 
@@ -1399,6 +1490,17 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
   }
 
   function isArr(x){ return Object.prototype.toString.call(x)==="[object Array]"; }
+  // メトロノームの設定。壊れた値は1つずつ既定に戻す
+  var MET_SND=["click","beep","wood","cow","stick","drum","voice"];
+  function metLoad(m){
+    var d=st.met;
+    if(typeof m.bpm==="number"&&m.bpm>=20&&m.bpm<=300) d.bpm=Math.round(m.bpm);
+    if(typeof m.beats==="number"&&m.beats>=1&&m.beats<=12) d.beats=m.beats|0;
+    if(m.sub===1||m.sub===2||m.sub===3||m.sub===4) d.sub=m.sub;
+    if(MET_SND.indexOf(m.snd)>=0) d.snd=m.snd;
+    if(typeof m.vol==="number"&&m.vol>=0&&m.vol<=100) d.vol=Math.round(m.vol);
+    if(isArr(m.acc)) for(var i=0;i<12;i++){ var v=m.acc[i]; if(v===0||v===1||v===2) d.acc[i]=v; }
+  }
   function isObj(x){ return !!x&&typeof x==="object"&&!isArr(x); }
   // 保存されていたキットを信用しすぎない。壊れた値が1つでも混じると画面が出なくなるので、
   // 形が合わないものは受け取らず、数字は範囲に収める
@@ -1433,7 +1535,8 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
   var st={keys:[6],live:6,ltr:4,acc:-1,mode:"major",free:false,ser:2,nudge:0,view:"tune",theme:"auto",
           adv:"manual",ord:"x",keyOpen:false,
           drums:buildKit("std1"),preset:"std1",tid:"t0",thead:"top",meas:{},setlist:[],saved:[],myKits:[],serMode:"auto",serOff:0,preOrd:[],sensT:0,
-          kitKey:"p:std1",bank:{},pins:[],songMode:"sep",songLen:30};
+          kitKey:"p:std1",bank:{},pins:[],songMode:"sep",songLen:30,
+          met:{bpm:120,beats:4,sub:1,snd:"click",acc:[2,1,1,1,1,1,1,1,1,1,1,1],vol:80}};
   try{
     var sv=JSON.parse(localStorage.getItem("tuning4")||"null");
     if(sv&&Object.prototype.toString.call(sv.keys)==="[object Array]"&&sv.keys.length){
@@ -1443,6 +1546,7 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
       if(sv.mode==="major"||sv.mode==="minor") st.mode=sv.mode;
       if(sv.songMode==="sep"||sv.songMode==="solo"||sv.songMode==="off") st.songMode=sv.songMode;
       if(sv.songLen===30||sv.songLen===60||sv.songLen===120) st.songLen=sv.songLen;
+      if(sv.met&&typeof sv.met==="object") metLoad(sv.met);
       // 比較に残したキー。旧版は選んだキーが全部たまっていく作りだったので、
       // 2つ以上あったものはそのまま「残したキー」として引き継ぐ
       if(isArr(sv.pins)) st.pins=sv.pins.filter(function(k){return typeof k==="number"&&KEYS[k];});
@@ -2267,7 +2371,7 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
   var elKeys=E("keys"),elAccs=E("accs"),elPicked=E("picked"),elModes=E("modes"),
       elCards=E("cards"),elBand=E("band"),
       elCmpW=E("cmpWrap"),elCmp=E("cmp"),elKeyPane=E("keyPane"),elThm=E("thm"),
-      elVR=E("vRecipe"),elVT=E("vTune"),elVK=E("vKit"),elVD=E("vDoc"),elVS=E("vSong"),
+      elVR=E("vRecipe"),elVT=E("vTune"),elVK=E("vKit"),elVD=E("vDoc"),elVS=E("vSong"),elVM=E("vMet"),
       elDrums=E("drums"),elHeads=E("heads"),elSVG=E("svg"),elIn=E("tIn"),
       elTS=E("tS"),elKeySum=E("keySum"),elPresets=E("presets"),
       elBurst=E("burst"),elRoDev=E("roDev"),elRoDevN=E("roDevN"),elRoDevU=E("roDevU"),elRoAct=E("roAct"),elRoLab=E("roLab"),elRoNote=E("roNote"),
@@ -2406,6 +2510,8 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
   // チューナーに入るとマイクが止まったままで、叩いても反応しなかった
   function setView(v){
     st.view=v; stopTone(); drumStop(); edit=null;
+    // チューナーはマイクで聴くので、クリックが鳴っているとそれを拾ってしまう
+    if(v==="tune") metStop();
     if(v!=="tune") micPause();
     save(); render();
     if(v==="tune") micResume();
@@ -2414,7 +2520,7 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
   Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(t){
     t.addEventListener("click",function(){
       setView(t.dataset.v);
-      anim({recipe:elVR,tune:elVT,kit:elVK,doc:elVD,song:elVS}[st.view],"swap",280);
+      anim({recipe:elVR,tune:elVT,kit:elVK,doc:elVD,song:elVS,met:elVM}[st.view],"swap",280);
       if(st.view==="tune") anim(elSVG,"zoom",400);
     });
   });
@@ -2877,6 +2983,7 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
     st.ser=Math.max(0,Math.min(st.ser,serMax()-1));
     elVR.hidden=st.view!=="recipe"; elVT.hidden=st.view!=="tune";
     elVK.hidden=st.view!=="kit"; elVD.hidden=st.view!=="doc"; elVS.hidden=st.view!=="song";
+    elVM.hidden=st.view!=="met";
     if(st.view==="doc") syncLine();
     if(st.view==="song") rSet();
     elKeyPane.hidden=st.view!=="recipe"&&st.view!=="tune";
@@ -3994,7 +4101,7 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
   });
 
   // ウェブサイトとして置いた場合、新しい版が出ていれば自動で読み直す
-  var BUILD="20261114-020444";
+  var BUILD="20261128-010325";
 
   /* ---------- 音作りの輪 ---------- */
   // 三重の輪。外＝実音、中＝裏面、内＝打面。
@@ -4675,7 +4782,13 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
       elSongRes.appendChild(r);
     }
     kv("キーの確からしさ",hconf===2?"高い":hconf===1?"ふつう":"低い");
-    if(bpm) kv("テンポ","約 "+bpm+" BPM");
+    if(bpm){
+      kv("テンポ","約 "+bpm+" BPM");
+      var mb=document.createElement("button"); mb.type="button"; mb.className="sg"; mb.id="songMet";
+      mb.textContent="このテンポでメトロノーム";
+      mb.addEventListener("click",function(){ metSetBpm(bpm); setView("met"); anim(elVM,"swap",280); });
+      elSongRes.appendChild(mb);
+    }
 
     // 太鼓ごとの実音
     var plan=[];           // 「この音をレシピにする」で使う [キットの太鼓, Hz]
@@ -5122,8 +5235,241 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
   // 別アプリに移ったときマイクを離す作りを試したが、戻ったあとの読みが
   // 不安定になったため取りやめ。掴んだままにして、確実に鳴る方を優先する。
   // （掴みっぱなしの件は、原因を切り分けてから作り直す）
+
+  /* ---------- メトロノーム ---------- */
+  // 音の予約は Web Audio の時計で 0.12 秒先まで行う。setInterval は遅れたり
+  // 間引かれたりするので、鳴る時刻はタイマーではなく音声の時計で決める
+  var MT={ctx:null,on:false,next:0,beat:0,sub:0,timer:null,q:[],raf:0,noise:null,out:null,vox:null,voxLoad:false,
+          lastVox:null,taps:[],wake:null};
+  var MET_NAME={click:"クリック",beep:"電子音",wood:"ウッドブロック",cow:"カウベル",stick:"スティック",drum:"ドラム",voice:"ボイス"};
+  var MET_NORM={click:1.1,beep:1,wood:0.85,cow:1,stick:1.5,drum:0.45,voice:1};
+  var MET_SUB=[[1,"4分"],[2,"8分"],[3,"3連"],[4,"16分"]];
+  // 声の素材（eSpeak NG で作った英語のカウント）。snd/count.wav の中の位置と長さ
+  var VOX={"one":[0.0,0.32454],"two":[0.38454,0.21927],"three":[0.66381,0.26834],"four":[0.99215,0.29927],"five":[1.35143,0.3658],"six":[1.77723,0.36834],"seven":[2.20558,0.40717],"eight":[2.67274,0.25392],"nine":[2.98667,0.35755],"ten":[3.40422,0.29061],"eleven":[3.75483,0.42844],"twelve":[4.24327,0.41329],"and":[4.71655,0.3034],"e":[5.07995,0.18331],"a":[5.32327,0.18689],"trip":[5.57016,0.33891],"let":[5.96907,0.28535]};
+  var VOX_N=["one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve"];
+  var VOX_S={2:["and"],3:["trip","let"],4:["e","and","a"]};
+  var elMB=E("mBeats"),elMS=E("mSubs"),elMBpm=E("mBpm"),elMRng=E("mRng"),elMGo=E("mGo"),elMSum=E("mSum"),
+      elMBt=E("mBt"),elMSubSeg=E("mSubSeg"),elMSnd=E("mSnd"),elMVol=E("mVol");
+
+  function metOut(a){
+    // 音声処理が作り直されたら、作り置きの雑音と声も作り直す
+    if(MT.ctx!==a){ MT.ctx=a; MT.out=null; MT.noise=null; MT.vox=null; MT.voxLoad=false; }
+    if(!MT.out){ MT.out=a.createGain(); MT.out.connect(a.destination); }
+    MT.out.gain.value=Math.pow(st.met.vol/100,1.6);
+    return MT.out;
+  }
+  function metNoise(a){
+    if(MT.noise) return MT.noise;
+    var n=Math.floor(a.sampleRate*0.6), b=a.createBuffer(1,n,a.sampleRate), d=b.getChannelData(0), x=1234567;
+    for(var i=0;i<n;i++){ x=(x*1103515245+12345)&0x7fffffff; d[i]=x/0x3fffffff-1; }
+    return (MT.noise=b);
+  }
+  // 1音ぶんの音量の山。立ち上がり 1ms、そのあと指数で減る
+  function mEnv(a,t,peak,dec){
+    var g=a.createGain(); g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(peak,t+0.001);
+    g.gain.setTargetAtTime(0,t+0.001,dec/4.6);
+    return g;
+  }
+  function mTone(a,dst,t,type,f,peak,dec,f2){
+    var o=a.createOscillator(), g=mEnv(a,t,peak,dec); o.type=type; o.frequency.setValueAtTime(f,t);
+    if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+dec*0.6);
+    o.connect(g); g.connect(dst); o.start(t); o.stop(t+dec*1.6+0.02);
+  }
+  function mNz(a,dst,t,ftype,f,q,peak,dec){
+    var s=a.createBufferSource(), fl=a.createBiquadFilter(), g=mEnv(a,t,peak,dec);
+    s.buffer=metNoise(a); fl.type=ftype; fl.frequency.value=f; fl.Q.value=q;
+    s.connect(fl); fl.connect(g); g.connect(dst); s.start(t); s.stop(t+dec*1.6+0.02);
+  }
+  function voxGet(a){
+    if(MT.vox||MT.voxLoad) return MT.vox;
+    MT.voxLoad=true;
+    try{
+      fetch("snd/count.wav").then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); }).then(function(ab){
+        var ok=function(b){ if(MT.ctx===a) MT.vox=b; metSum(); }, ng=function(){ MT.voxLoad=false; metSum(); };
+        var pr=a.decodeAudioData(ab,ok,ng); if(pr&&pr.catch) pr.catch(ng);
+      }).catch(function(){ MT.voxLoad=false; metSum(); });
+    }catch(e){ MT.voxLoad=false; }
+    return null;
+  }
+  function voxPlay(a,dst,t,w,peak){
+    var v=VOX[w], b=voxGet(a); if(!v||!b) return false;
+    // 前の言葉が残っていたら切る。速いテンポで声が重なると聞き取れない
+    if(MT.lastVox){ try{ MT.lastVox.gain.setTargetAtTime(0,t,0.004); }catch(e){} }
+    var s=a.createBufferSource(), g=a.createGain(); s.buffer=b; g.gain.value=peak;
+    s.connect(g); g.connect(dst); s.start(t,v[0],v[1]); MT.lastVox=g;
+    return true;
+  }
+  // lv: 2=強い 1=普通 0.5=刻み
+  function metVoice(snd,a,t,lv,beat,sub,n){
+    // 音ごとの大きさをそろえる（強い拍の最大が 0.9 前後。音量 100 でも割れない）
+    var dst=metOut(a), k=(lv===2?1:lv===1?0.62:0.36)*(MET_NORM[snd]||1);
+    switch(snd){
+      case "beep": mTone(a,dst,t,"sine",lv===2?1760:lv===1?1320:880,0.9*k,0.06); break;
+      case "click":
+        mTone(a,dst,t,"square",lv===2?2600:lv===1?2000:1600,0.28*k,0.012);
+        mNz(a,dst,t,"highpass",3000,0.7,0.6*k,0.008); break;
+      case "wood":
+        var fw=lv===2?1150:lv===1?880:1450;
+        mTone(a,dst,t,"sine",fw*1.03,0.95*k,0.07,fw);
+        mTone(a,dst,t,"sine",fw*2.76,0.22*k,0.03);
+        mNz(a,dst,t,"bandpass",fw*2,2,0.25*k,0.006); break;
+      case "cow":
+        var bp=a.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=2200; bp.Q.value=0.9; bp.connect(dst);
+        var dc=lv===0.5?0.09:0.28;
+        mTone(a,bp,t,"square",540,0.5*k,dc); mTone(a,bp,t,"square",800,0.5*k,dc); break;
+      case "stick":
+        mNz(a,dst,t,"bandpass",lv===2?2800:3400,2.5,1.3*k,0.025);
+        mTone(a,dst,t,"triangle",lv===2?2100:2500,0.3*k,0.02); break;
+      case "drum":
+        // ハイハットは毎回。拍の頭は 1・3…拍目がキック、2・4…拍目がスネア
+        mNz(a,dst,t,"highpass",7500,0.7,(sub===0?0.5:0.32)*(lv===2?1.2:1)*MET_NORM.drum*1.2,lv===2&&sub===0?0.12:0.045);
+        if(sub===0&&lv>0.5){
+          if(beat%2===0||n===1){ mTone(a,dst,t,"sine",150,1.2*k,0.32,46); mNz(a,dst,t,"lowpass",900,0.7,0.25*k,0.01); }
+          else { mNz(a,dst,t,"bandpass",1900,0.8,1.0*k,0.16); mTone(a,dst,t,"triangle",190,0.55*k,0.09,170); }
+        }
+        break;
+      case "voice":
+        var w=sub===0?VOX_N[beat]:(VOX_S[st.met.sub]||[])[sub-1];
+        if(!voxPlay(a,dst,t,w,lv===2?1:lv===1?0.8:0.55)) mTone(a,dst,t,"sine",lv===2?1760:lv===1?1320:880,0.9*k,0.06);
+        break;
+    }
+  }
+  function metTick(){
+    var a=ac; if(!MT.on||!a) return;
+    var m=st.met, ahead=a.currentTime+0.12;
+    // 時計が先へ飛んだ（画面の切り替えで止まっていた等）ときは、遅れを取り返そうと連打しない
+    if(MT.next<a.currentTime-0.05) MT.next=a.currentTime+0.02;
+    while(MT.next<ahead){
+      if(MT.beat>=m.beats) MT.beat=0;
+      if(MT.sub>=m.sub){ MT.sub=0; MT.beat=(MT.beat+1)%m.beats; }
+      var b=MT.beat, sb=MT.sub, lv=sb===0?m.acc[b]:0.5;
+      if(lv>0) metVoice(m.snd,a,MT.next,lv,b,sb,m.beats);
+      MT.q.push([MT.next,b,sb,lv]);
+      MT.next+=60/m.bpm/m.sub;
+      MT.sub++;
+    }
+  }
+  // 画面の光は、音がスピーカーから出る時刻に合わせる
+  function metFrame(){
+    MT.raf=0; if(!MT.on||!ac) return;
+    var now=ac.currentTime-(ac.outputLatency||0)-(ac.baseLatency||0), hit=null;
+    while(MT.q.length&&MT.q[0][0]<=now) hit=MT.q.shift();
+    if(hit){
+      Array.prototype.forEach.call(elMB.children,function(e,i){ e.classList.toggle("on",i===hit[1]); });
+      Array.prototype.forEach.call(elMS.children,function(e,i){ e.classList.toggle("on",i===hit[2]); });
+    }
+    MT.raf=requestAnimationFrame(metFrame);
+  }
+  function metWake(on){
+    try{
+      if(on&&navigator.wakeLock&&!MT.wake) navigator.wakeLock.request("screen").then(function(w){ MT.wake=w; w.addEventListener&&w.addEventListener("release",function(){ MT.wake=null; }); }).catch(function(){});
+      if(!on&&MT.wake){ MT.wake.release(); MT.wake=null; }
+    }catch(e){}
+  }
+  function metStart(){
+    var a=ctx(); if(!a) { elMSum.textContent="この端末では音を鳴らせません"; return; }
+    metOut(a); if(st.met.snd==="voice") voxGet(a);
+    MT.on=true; MT.beat=0; MT.sub=0; MT.q=[]; MT.lastVox=null;
+    MT.next=a.currentTime+0.06;
+    metTick();
+    if(MT.timer) clearInterval(MT.timer);
+    MT.timer=setInterval(metTick,25);
+    if(!MT.raf) MT.raf=requestAnimationFrame(metFrame);
+    metWake(true); metUI();
+  }
+  function metStop(){
+    if(!MT.on) return;
+    MT.on=false; if(MT.timer) clearInterval(MT.timer); MT.timer=null;
+    if(MT.raf) cancelAnimationFrame(MT.raf); MT.raf=0; MT.q=[];
+    // 予約済みの音を切る：出口の音量を一度下げて付け直す
+    if(MT.out){ try{ MT.out.disconnect(); }catch(e){} MT.out=null; }
+    metWake(false); metUI();
+  }
+  function metSetBpm(v){
+    v=Math.max(20,Math.min(300,Math.round(v)));
+    if(v===st.met.bpm) return;
+    st.met.bpm=v; elMBpm.textContent=v; elMRng.value=v; metSum(); metSaveSoon();
+  }
+  var metSaveT=0;
+  function metSaveSoon(){ clearTimeout(metSaveT); metSaveT=setTimeout(save,400); }
+  function metSum(){
+    var m=st.met, t=m.beats+"拍 ・ "+MET_SUB[m.sub-1][1]+" ・ "+MET_NAME[m.snd];
+    if(m.snd==="voice"&&!MT.vox&&MT.voxLoad) t+="（声を読み込み中）";
+    elMSum.textContent=t;
+  }
+  function metUI(){
+    var m=st.met;
+    elMBpm.textContent=m.bpm; elMRng.value=m.bpm; elMVol.value=m.vol;
+    elMBt.textContent=m.beats+" 拍";
+    elMGo.textContent=MT.on?"ストップ":"スタート"; elMGo.setAttribute("aria-pressed",MT.on?"true":"false");
+    if(elMB.children.length!==m.beats){
+      elMB.innerHTML="";
+      for(var i=0;i<m.beats;i++){ (function(i){
+        var b=document.createElement("button"); b.type="button"; b.className="mb";
+        b.addEventListener("click",function(){ st.met.acc[i]=(st.met.acc[i]+2)%3; save(); metUI(); });
+        elMB.appendChild(b);
+      })(i); }
+    }
+    Array.prototype.forEach.call(elMB.children,function(b,i){
+      var l=m.acc[i]; b.dataset.l=l;
+      b.setAttribute("aria-label",(i+1)+"拍目："+(l===2?"強い":l===1?"普通":"休み"));
+      if(!MT.on) b.classList.remove("on");
+    });
+    if(elMS.children.length!==m.sub){
+      elMS.innerHTML=""; if(m.sub>1) for(var j=0;j<m.sub;j++) elMS.appendChild(document.createElement("i"));
+    }
+    if(!MT.on) Array.prototype.forEach.call(elMS.children,function(e){ e.classList.remove("on"); });
+    Array.prototype.forEach.call(elMSubSeg.children,function(b){ b.setAttribute("aria-pressed",+b.dataset.s===m.sub?"true":"false"); });
+    Array.prototype.forEach.call(elMSnd.children,function(b){ b.setAttribute("aria-pressed",b.dataset.s===m.snd?"true":"false"); });
+    metSum();
+  }
+  MET_SUB.forEach(function(p){
+    var b=document.createElement("button"); b.type="button"; b.className="sg"; b.dataset.s=p[0]; b.textContent=p[1];
+    b.addEventListener("click",function(){ st.met.sub=p[0]; save(); metUI(); });
+    elMSubSeg.appendChild(b);
+  });
+  MET_SND.forEach(function(k){
+    var b=document.createElement("button"); b.type="button"; b.className="sg"; b.dataset.s=k; b.textContent=MET_NAME[k];
+    b.addEventListener("click",function(){
+      st.met.snd=k; save(); metUI();
+      // 止まっているときは、強い拍の音を1つ鳴らして聞かせる
+      if(!MT.on){ var a=ctx(); if(a){ if(k==="voice") voxGet(a); metVoice(k,a,a.currentTime+0.03,2,0,0,4);} }
+      else if(k==="voice") voxGet(ac);
+    });
+    elMSnd.appendChild(b);
+  });
+  elMGo.addEventListener("click",function(){ if(MT.on) metStop(); else metStart(); });
+  elMRng.addEventListener("input",function(){ metSetBpm(+elMRng.value); });
+  elMVol.addEventListener("input",function(){ st.met.vol=+elMVol.value; if(MT.out) MT.out.gain.value=Math.pow(st.met.vol/100,1.6); metSaveSoon(); });
+  E("mBtDn").addEventListener("click",function(){ if(st.met.beats>1){ st.met.beats--; save(); metUI(); } });
+  E("mBtUp").addEventListener("click",function(){ if(st.met.beats<12){ st.met.beats++; save(); metUI(); } });
+  // ＋−は押し続けると速く進む
+  [["mDn",-1],["mUp",1]].forEach(function(p){
+    var el=E(p[0]), t0=0, rep=0, held=false;
+    function stopRep(){ clearTimeout(t0); clearInterval(rep); t0=0; rep=0; }
+    el.addEventListener("pointerdown",function(){
+      held=false; stopRep();
+      t0=setTimeout(function(){ held=true; var n=0; rep=setInterval(function(){ n++; metSetBpm(st.met.bpm+p[1]*(n>12?5:1)); },70); },420);
+    });
+    ["pointerup","pointercancel","pointerleave"].forEach(function(ev){ el.addEventListener(ev,stopRep); });
+    el.addEventListener("click",function(){ if(held){ held=false; return; } metSetBpm(st.met.bpm+p[1]); });
+  });
+  // タップ：2回目から、直近の間隔の平均でテンポを出す。2秒あくと数え直し
+  E("mTap").addEventListener("click",function(){
+    var now=performance.now(), T=MT.taps;
+    if(T.length&&now-T[T.length-1]>2000) T.length=0;
+    T.push(now); if(T.length>6) T.shift();
+    if(T.length>=2) metSetBpm(60000/((T[T.length-1]-T[0])/(T.length-1)));
+    else elMSum.textContent="続けてタップすると、その速さになります";
+  });
+  document.addEventListener("visibilitychange",function(){ if(!document.hidden&&MT.on) metWake(true); });
+  metUI();
+
   function appHidden(){
     stopTone();
+    // 画面を離れると、iPhone は音の予約が止まり途切れ途切れになる。止めておく
+    try{ metStop(); }catch(e){}
     try{ drumStop(); }catch(e){}
   }
   document.addEventListener("visibilitychange",function(){

@@ -162,7 +162,7 @@ const T = (p, s) => p.textContent(s);
     o = await L.open({ ls: { tuning4: cases[k] } }); p = o.page; let ok = true, why = '';
     try {
       await L.start(p);
-      for (const v of ['recipe', 'tune', 'kit', 'song', 'doc']) await L.tab(p, v);
+      for (const v of ['recipe', 'tune', 'kit', 'song', 'met', 'doc']) await L.tab(p, v);
       await L.tab(p, 'recipe');
       const n = await p.locator('#cards .card').count(); const hz = await T(p, '#cards .card:nth-child(3) .hr.t .hrv');
       if (n < 3 || !/^\d+Hz$/.test(hz)) { ok = false; why = 'cards ' + n + ' top ' + hz; } else why = n + '台 ' + hz;

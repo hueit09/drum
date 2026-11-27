@@ -10,7 +10,7 @@ const SHOT = process.argv.includes('--shots');
     const p = o.page;
     await L.start(p);
     await L.tab(p, 'kit'); await p.click('#presets [data-pre="heritage"]');
-    for (const v of ['tune', 'recipe', 'kit', 'song', 'doc']) {
+    for (const v of ['tune', 'recipe', 'kit', 'song', 'met', 'doc']) {
       await L.tab(p, v);
       if (v === 'recipe' || v === 'tune') { // キー欄も開いておく
         if (!(await p.evaluate(() => document.getElementById('keyPane').open))) { await p.click('#keySum'); await p.waitForTimeout(350); }

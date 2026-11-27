@@ -1,5 +1,5 @@
-var C="taut-20261114-020444";
-var SHELL=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png","fonts/archivo.woff2"];
+var C="taut-20261128-010325";
+var SHELL=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png","fonts/archivo.woff2","snd/count.wav"];
 self.addEventListener("install",function(e){
   self.skipWaiting();
   e.waitUntil(caches.open(C).then(function(c){return c.addAll(SHELL);}).catch(function(){}));

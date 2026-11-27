@@ -1,0 +1,3 @@
+snd/count.wav: the counting voice ("one" ... "twelve", "and", "e", "a", "trip", "let")
+was generated with eSpeak NG (https://github.com/espeak-ng/espeak-ng), voice en-us+m3,
+trimmed and peak-normalised with ffmpeg. Generated speech output; no third-party recordings.
