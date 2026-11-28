@@ -58,7 +58,9 @@ const onsets = st => { const t = [...new Set(st.map(x => Math.round(x.t * 1000))
   // 4) 音ごとに：鳴る・割れない（音量 100 で 1.0 未満）・エラーなし
   await p.evaluate(() => { const r = document.getElementById('mVol'); r.value = 100; r.dispatchEvent(new Event('input')); });
   for (const k of ['click', 'beep', 'wood', 'cow', 'stick', 'drum', 'voice']) {
+    if (k === 'voice') await p.evaluate(() => { window.__vox = []; });
     await p.click(`#mSnd [data-s="${k}"]`); await p.waitForTimeout(700);
+    if (k === 'voice') say((await p.evaluate(() => window.__vox)).length === 1, 'ボイス：選んだ1回目から声で鳴る（電子音にならない）');
     await p.evaluate(() => { window.__pk = 0; window.__vox = []; });
     await p.click('#mSubSeg [data-s="4"]');
     await p.click('#mGo'); await p.waitForTimeout(2300); await p.click('#mGo');
@@ -66,8 +68,8 @@ const onsets = st => { const t = [...new Set(st.map(x => Math.round(x.t * 1000))
     say(pk > 0.05 && pk < 1, `${k}：鳴って割れない（最大 ${pk.toFixed(2)}）`);
     if (k === 'voice') {
       const vx = await p.evaluate(() => window.__vox.map(x => Math.round(x * 1000)));
-      // one(0) e(5080) and(4717) a(5323) two(385) …
-      say(vx[0] === 0 && vx[1] === 5080 && vx[2] === 4717 && vx[3] === 5323 && vx[4] === 385, `ボイス：16分で one e and a two の順（${vx.slice(0, 5).join(',')}）`);
+      // one(0) e(4950) and(4597) a(5184) two(375) …
+      say(vx[0] === 0 && vx[1] === 4950 && vx[2] === 4597 && vx[3] === 5184 && vx[4] === 375, `ボイス：16分で one e and a two の順（${vx.slice(0, 5).join(',')}）`);
     }
   }
   await p.click('#mSubSeg [data-s="1"]');
@@ -115,6 +117,13 @@ const onsets = st => { const t = [...new Set(st.map(x => Math.round(x.t * 1000))
   await p.reload(); await L.start(p); await L.tab(p, 'met');
   const g2 = await p.evaluate(() => [document.getElementById('mBpm').textContent, document.querySelectorAll('#mBeats .mb').length, document.getElementById('mVol').value]);
   say(g2[0] === '120' && g2[1] === 4 && g2[2] === '80', `壊れた保存値は既定に戻す（${g2.join(' / ')}）`);
+  // 11) 声はファイルを取りに行かない（通信が切れていても声で鳴る）
+  { const o2 = await L.open({}); const q = o2.page; await q.addInitScript(HOOK); await q.reload(); await L.start(q);
+    await q.route('**/*.wav', r => r.abort()); await q.context().setOffline(true);
+    await L.tab(q, 'met'); await q.click('#mSnd [data-s="voice"]'); await q.evaluate(() => { window.__vox = []; });
+    await q.click('#mGo'); await q.waitForTimeout(1300); await q.click('#mGo');
+    const n = (await q.evaluate(() => window.__vox)).length;
+    say(n >= 2 && o2.errs.length === 0, `通信が切れていても声で鳴る（${n}回）`); await o2.browser.close(); }
   say(o.errs.length === 0, 'エラーなし ' + o.errs.join(' | '));
   await o.browser.close();
   console.log(bad ? 'MET NG ' + bad : 'MET OK');
