@@ -876,7 +876,9 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
 .mcnt button{width:44px;height:44px;flex:none;border-radius:50%;border:0;background:var(--sunk);color:var(--fg);font-size:18px;font-weight:700;line-height:1}
 .mcnt button:active{transform:scale(.9)}
 .cap.sm{font-size:11.5px;margin-top:10px}
+#mPit{min-width:6.5em}
 .mcnt span{min-width:4.5em;text-align:center;font-family:var(--mono);font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+#mLen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 .msnd{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:4px}
 .msnd .sg{flex:none;font-size:12.5px;padding:8px 4px;letter-spacing:0}
 @media (prefers-reduced-motion:reduce){.mb,.mbs i{transition:none}.mb.on{transform:none}}
@@ -1149,14 +1151,14 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
         <div class="msnd" id="mSnd" role="group" aria-label="クリックの音"></div>
       </div>
       <div class="row">
-        <div class="cap">音の長さ</div>
+        <div class="cap">音の長さ<span class="note">音価で選びます。テンポに合わせて長さが変わります</span></div>
         <div class="segs" id="mLen" role="group" aria-label="音の長さ"></div>
       </div>
       <div class="row">
-        <div class="cap">音の高さ</div>
+        <div class="cap">音の高さ<span class="note">強い拍の音名。半音ずつ上下 12 まで</span></div>
         <div class="mcnt">
           <button id="mPDn" type="button" aria-label="音を低くする">−</button>
-          <span id="mPit">±0 半音</span>
+          <span id="mPit" aria-live="polite">A6（±0）</span>
           <button id="mPUp" type="button" aria-label="音を高くする">＋</button>
         </div>
       </div>
@@ -1259,7 +1261,8 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
       <div class="bd">
         <p><strong>「メトロ」タブで鳴らします。</strong>テンポは＋−（押し続けると速く進みます）、下のつまみ、または「タップ」を叩いた速さで決めます。タップは2回目から、直近の間隔の平均を取ります。2秒あけると数え直します。</p>
         <p><strong>拍子は「4 / 4」のように、拍の数と拍の音符（分母）で決めます。</strong>BPM をどの音符で数えるかは「テンポの基準」で選びます。たとえば 6/8 で「付点4分」にすると、BPM は付点4分音符の速さになり、8分音符が3つずつのまとまりで鳴ります。ドラムの音では、6/8・9/8・12/8 のときだけ、まとまりの頭にキックとスネアを交互に置きます。</p>
-        <p><strong>音の長さと高さも変えられます。</strong>長さは 短く・ふつう・長く・次まで の4つです。「次まで」は、音程のある音（電子音、ウッドブロック、カウベルなど）を次の刻みの直前まで伸ばします。ボイスは「短く」で母音の頭から 0.15 秒で切ります。高さは半音ずつ、上下 12 半音まで変えられます。ボイスは高くすると少し速く、低くすると少し遅くなります。</p>
+        <p><strong>音の長さは音価で選びます。</strong>自然・32分・16分・3連（8分3連）・8分・4分 の6つで、長さはテンポに合わせて変わります。電子音とカウベルは、選んだ音価いっぱいまで伸ばします。ほかの音とボイスは、音そのものより短い音価を選んだときに、その長さで切ります。「自然」は音そのものの余韻のままです。</p>
+        <p><strong>音の高さは音名で表示します。</strong>強い拍の音の音名で、半音ずつ上下 12 まで変えられます。弱い拍や刻みの音も同じだけ動きます。ボイスは音名ではなく、もとの声から何半音動かしたかを表示します。高くすると少し速く、低くすると少し遅くなります。</p>
         <p><strong>上の丸が拍です。</strong>「細かく刻む」は1拍を いくつに分けるかで、4/4 なら「2つ」が8分、「4つ」が16分になります。丸はタップするたびに、強い・普通・休みの順で切り替わります。休みにした拍でも、「細かく刻む」で入れた刻みは鳴るので、裏拍だけを聞く練習にも使えます。拍は1〜12まで増やせます。</p>
         <p><strong>音は8種類です。</strong>ドラムは、毎回ハイハット、1・3拍目がキック、2・4拍目がスネアになります。ボイスは男性と女性の2種類で、英語で「one two three four」と数えます。8分は「and」、3連は「trip let」、16分は「e and a」が入ります。子音の分だけ早めに鳴らして、母音の頭が拍に合うようにしています。声は音声合成（Kokoro）で作ったものです。</p>
         <p><strong>チューナーに切り替えると止まります。</strong>マイクがクリックを拾ってしまうためです。ほかのタブでは鳴り続けます。画面を閉じたり別のアプリに移ったりすると、iPhone は音の予約を止めるので、メトロノームも止まります。鳴らしている間は、対応している端末では画面が消えないようにしています。</p>
@@ -1520,7 +1523,7 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
     if(m.sub===1||m.sub===2||m.sub===3||m.sub===4) d.sub=m.sub;
     if(m.den===2||m.den===4||m.den===8||m.den===16) d.den=m.den;
     if(m.ref==="h"||m.ref==="q"||m.ref==="dq"||m.ref==="e") d.ref=m.ref;
-    if(m.len===0||m.len===1||m.len===2||m.len===3) d.len=m.len;
+    if(["nat","32","16","t","8","4"].indexOf(m.len)>=0) d.len=m.len;
     if(typeof m.pitch==="number"&&m.pitch>=-12&&m.pitch<=12) d.pitch=Math.round(m.pitch);
     if(MET_SND.indexOf(m.snd)>=0) d.snd=m.snd;
     if(typeof m.vol==="number"&&m.vol>=0&&m.vol<=100) d.vol=Math.round(m.vol);
@@ -1561,7 +1564,7 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
           adv:"manual",ord:"x",keyOpen:false,
           drums:buildKit("std1"),preset:"std1",tid:"t0",thead:"top",meas:{},setlist:[],saved:[],myKits:[],serMode:"auto",serOff:0,preOrd:[],sensT:0,
           kitKey:"p:std1",bank:{},pins:[],songMode:"sep",songLen:30,
-          met:{bpm:120,beats:4,den:4,ref:"q",sub:1,snd:"click",acc:[2,1,1,1,1,1,1,1,1,1,1,1],vol:80,len:1,pitch:0}};
+          met:{bpm:120,beats:4,den:4,ref:"q",sub:1,snd:"click",acc:[2,1,1,1,1,1,1,1,1,1,1,1],vol:80,len:"nat",pitch:0}};
   try{
     var sv=JSON.parse(localStorage.getItem("tuning4")||"null");
     if(sv&&Object.prototype.toString.call(sv.keys)==="[object Array]"&&sv.keys.length){
@@ -4126,7 +4129,7 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
   });
 
   // ウェブサイトとして置いた場合、新しい版が出ていれば自動で読み直す
-  var BUILD="20261128-121536";
+  var BUILD="20261128-182247";
 
   /* ---------- 音作りの輪 ---------- */
   // 三重の輪。外＝実音、中＝裏面、内＝打面。
@@ -5265,12 +5268,18 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
   // 音の予約は Web Audio の時計で 0.2 秒先まで行う。setInterval は遅れたり
   // 間引かれたりするので、鳴る時刻はタイマーではなく音声の時計で決める
   var MT={ctx:null,on:false,next:0,beat:0,sub:0,timer:null,q:[],raf:0,noise:null,out:null,vox:null,
-          lastVox:null,taps:[],wake:null,P:1,len:1,pulse:0.5};
+          lastVox:null,taps:[],wake:null,P:1,D:0,sus:0};
   // 音符の長さ（4分音符を1とする）
   var MET_Q={h:2,q:1,dq:1.5,e:0.5};
   var MET_DEN=[[2,"2分"],[4,"4分"],[8,"8分"],[16,"16分"]];
   var MET_REF=[["h","2分"],["q","4分"],["dq","付点4分"],["e","8分"]];
-  var MET_LEN=[[0,"短く"],[1,"ふつう"],[2,"長く"],[3,"次まで"]];
+  // 音の長さは音価で選ぶ。「自然」は音そのものの余韻のまま。値は4分音符を1とした長さ
+  var MET_LEN=[["nat","自然"],["32","32分"],["16","16分"],["t","3連"],["8","8分"],["4","4分"]];
+  var MET_LQ={"32":0.125,"16":0.25,"t":1/3,"8":0.5,"4":1};
+  // 強い拍の音の高さ（音名表示の基準）。音程のある音は、きりのよい音名に合わせてある
+  var MET_BASE={beep:1760,click:2637.02,wood:1174.66,cow:554.37,stick:2093.0,drum:146.83};
+  // 伸ばせる音（電子音とカウベル）は音価いっぱいまで鳴らす。ほかの音は音価で切るだけ
+  var MET_SUS={beep:1,cow:1};
   // 1拍（分母の音符）の秒数。BPM は「基準の音符が1分に何個」
   function metSpb(m){ return 60/m.bpm*(4/m.den)/MET_Q[m.ref]; }
   var MET_NAME={click:"クリック",beep:"電子音",wood:"ウッドブロック",cow:"カウベル",stick:"スティック",drum:"ドラム",voice:"ボイス 男",voice2:"ボイス 女"};
@@ -5307,26 +5316,27 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
     g.gain.setTargetAtTime(0,t+0.001,dec/4.6);
     return g;
   }
-  // 音の長さ：短く ×0.5、ふつう ×1、長く ×2.2。「次の音まで」は音程のある音だけ、次の刻みの直前まで伸ばす
-  var MET_LF=[0.5,1,2.2,1];
   function mTone(a,dst,t,type,f,peak,dec,f2){
-    var o=a.createOscillator(), g, end;
+    var o=a.createOscillator(), g, end, D=MT.D;
     f*=MT.P; if(f2) f2*=MT.P;
-    if(MT.len===3){
-      var hold=Math.max(dec,MT.pulse*0.85);
+    if(D&&MT.sus){
+      // 音価いっぱいまで伸ばし、終わりで素早く離す
       g=a.createGain(); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(peak,t+0.001);
-      g.gain.setTargetAtTime(peak*0.55,t+0.001,0.04); g.gain.setTargetAtTime(0,t+hold,0.012);
-      end=t+hold+0.08;
-    } else { dec*=MET_LF[MT.len]; g=mEnv(a,t,peak,dec); end=t+dec*1.6+0.02; }
+      g.gain.setTargetAtTime(peak*0.6,t+0.001,0.04); g.gain.setTargetAtTime(0,t+D,0.008);
+      end=t+D+0.06;
+    } else {
+      g=mEnv(a,t,peak,dec); end=t+dec*1.6+0.02;
+      if(D&&t+D<end){ g.gain.setTargetAtTime(0,t+D,0.006); end=t+D+0.05; }
+    }
     o.type=type; o.frequency.setValueAtTime(f,t);
     if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+Math.min(dec,0.3)*0.6);
     o.connect(g); g.connect(dst); o.start(t); o.stop(end);
   }
   function mNz(a,dst,t,ftype,f,q,peak,dec){
-    if(MT.len!==3) dec*=MET_LF[MT.len];
-    var s=a.createBufferSource(), fl=a.createBiquadFilter(), g=mEnv(a,t,peak,dec);
+    var s=a.createBufferSource(), fl=a.createBiquadFilter(), g=mEnv(a,t,peak,dec), end=t+dec*1.6+0.02, D=MT.D;
+    if(D&&t+D<end){ g.gain.setTargetAtTime(0,t+D,0.006); end=t+D+0.05; }
     s.buffer=metNoise(a); fl.type=ftype; fl.frequency.value=Math.min(f*MT.P,20000); fl.Q.value=q;
-    s.connect(fl); fl.connect(g); g.connect(dst); s.start(t); s.stop(t+dec*1.6+0.02);
+    s.connect(fl); fl.connect(g); g.connect(dst); s.start(t); s.stop(end);
   }
   // 埋め込んだ声を、その場で音声処理の標本の速さに直して作る。読み込みを待たないので最初の1打から声になる
   function voxGet(a,k){
@@ -5350,13 +5360,14 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
     // 高さを変えると再生の速さも変わるので、先出しも実時間に直す
     var P=MT.P, lead=Math.min(v[2],0.1), t0=t-lead/P, off=v[0], end=v[0]+v[1];
     if(t0<a.currentTime){ off+=(a.currentTime-t0)*P; t0=a.currentTime; }
-    // 「短く」は母音の頭から 0.15 秒で切る
-    if(MT.len===0) end=Math.min(end,v[0]+lead+0.15);
+    // 音価を選んでいるときは、母音の頭からその長さで切る（声は伸ばせないので、長い音価は声の長さまで）
+    var cut=MT.D&&v[0]+lead+MT.D*P<end;
+    if(cut) end=v[0]+lead+MT.D*P;
     // 前の言葉が残っていたら切る。速いテンポで声が重なると聞き取れない
     if(MT.lastVox){ try{ MT.lastVox.gain.setTargetAtTime(0,t0,0.006); }catch(e){} }
     var s=a.createBufferSource(), g=a.createGain(); s.buffer=b; s.playbackRate.value=P;
     g.gain.setValueAtTime(peak,t0);
-    if(MT.len===0) g.gain.setTargetAtTime(0,t0+(end-off)/P-0.03,0.008);
+    if(cut) g.gain.setTargetAtTime(0,t0+(end-off)/P-0.02,0.006);
     s.connect(g); g.connect(dst); s.start(t0,off,Math.max(0.01,end-off)); MT.lastVox=g;
     return true;
   }
@@ -5364,32 +5375,34 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
   function metVoice(snd,a,t,lv,beat,sub,n){
     // 音ごとの大きさをそろえる（強い拍の最大が 0.9 前後。音量 100 でも割れない）
     var dst=metOut(a), k=(lv===2?1:lv===1?0.62:0.36)*(MET_NORM[snd]||1);
-    MT.P=Math.pow(2,st.met.pitch/12); MT.len=st.met.len; MT.pulse=metSpb(st.met)/st.met.sub;
+    var mm=st.met;
+    MT.P=Math.pow(2,mm.pitch/12); MT.sus=MET_SUS[snd]?1:0;
+    MT.D=mm.len==="nat"?0:MET_LQ[mm.len]*60/mm.bpm/MET_Q[mm.ref];   // 4分音符の秒数 × 音価
     switch(snd){
-      case "beep": mTone(a,dst,t,"sine",lv===2?1760:lv===1?1320:880,0.9*k,0.06); break;
+      case "beep": mTone(a,dst,t,"sine",lv===2?1760:lv===1?1318.51:880,0.9*k,0.06); break;
       case "click":
-        mTone(a,dst,t,"square",lv===2?2600:lv===1?2000:1600,0.28*k,0.012);
+        mTone(a,dst,t,"square",lv===2?2637.02:lv===1?1975.53:1567.98,0.28*k,0.012);
         mNz(a,dst,t,"highpass",3000,0.7,0.6*k,0.008); break;
       case "wood":
-        var fw=lv===2?1150:lv===1?880:1450;
+        var fw=lv===2?1174.66:lv===1?880:1479.98;
         mTone(a,dst,t,"sine",fw*1.03,0.95*k,0.07,fw);
         mTone(a,dst,t,"sine",fw*2.76,0.22*k,0.03);
         mNz(a,dst,t,"bandpass",fw*2,2,0.25*k,0.006); break;
       case "cow":
         var bp=a.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=2200*MT.P; bp.Q.value=0.9; bp.connect(dst);
         var dc=lv===0.5?0.09:0.28;
-        mTone(a,bp,t,"square",540,0.5*k,dc); mTone(a,bp,t,"square",800,0.5*k,dc); break;
+        mTone(a,bp,t,"square",554.37,0.5*k,dc); mTone(a,bp,t,"square",830.61,0.5*k,dc); break;
       case "stick":
         mNz(a,dst,t,"bandpass",lv===2?2800:3400,2.5,1.3*k,0.025);
-        mTone(a,dst,t,"triangle",lv===2?2100:2500,0.3*k,0.02); break;
+        mTone(a,dst,t,"triangle",lv===2?2093:2489.02,0.3*k,0.02); break;
       case "drum":
         // ハイハットは毎回。拍の頭は 1・3…拍目がキック、2・4…拍目がスネア。
         // 6/8・9/8・12/8 は3拍ずつのまとまりの頭だけ、キックとスネアを交互に置く
         var comp=st.met.den>=8&&n%3===0&&n>3;
         mNz(a,dst,t,"highpass",7500,0.7,(sub===0?0.5:0.32)*(lv===2?1.2:1)*MET_NORM.drum*1.2,lv===2&&sub===0?0.12:0.045);
         if(sub===0&&lv>0.5&&(!comp||beat%3===0)){
-          if(comp?(beat/3)%2===0:(beat%2===0||n===1)){ mTone(a,dst,t,"sine",150,1.2*k,0.32,46); mNz(a,dst,t,"lowpass",900,0.7,0.25*k,0.01); }
-          else { mNz(a,dst,t,"bandpass",1900,0.8,1.0*k,0.16); mTone(a,dst,t,"triangle",190,0.55*k,0.09,170); }
+          if(comp?(beat/3)%2===0:(beat%2===0||n===1)){ mTone(a,dst,t,"sine",146.83,1.2*k,0.32,46); mNz(a,dst,t,"lowpass",900,0.7,0.25*k,0.01); }
+          else { mNz(a,dst,t,"bandpass",1900,0.8,1.0*k,0.16); mTone(a,dst,t,"triangle",196,0.55*k,0.09,174.61); }
         }
         break;
       case "voice": case "voice2":
@@ -5459,7 +5472,8 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
   function metSaveSoon(){ clearTimeout(metSaveT); metSaveT=setTimeout(save,400); }
   function metSum(){
     var m=st.met, ref=MET_REF.filter(function(r){ return r[0]===m.ref; })[0][1];
-    var t=m.beats+"/"+m.den+" ・ "+ref+"音符 = "+m.bpm+" ・ "+(m.sub>1?"1拍を"+MET_SUB[m.sub-1][1]+"に刻む ・ ":"")+MET_NAME[m.snd];
+    var t=m.beats+"/"+m.den+" ・ "+ref+"音符 = "+m.bpm+" ・ "+(m.sub>1?"1拍を"+MET_SUB[m.sub-1][1]+"に刻む ・ ":"")+MET_NAME[m.snd]
+      +(m.len!=="nat"?"（"+MET_LEN.filter(function(r){ return r[0]===m.len; })[0][1]+"の長さ）":"");
     elMSum.textContent=t;
   }
   function metUI(){
@@ -5467,7 +5481,9 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
     elMBpm.textContent=m.bpm; elMRng.value=m.bpm; elMVol.value=m.vol;
     elMBt.textContent=m.beats+" / "+m.den;
     E("mUnit").textContent="BPM ・ "+MET_REF.filter(function(r){ return r[0]===m.ref; })[0][1]+"音符";
-    E("mPit").textContent=(m.pitch>0?"+":m.pitch<0?"−":"±")+Math.abs(m.pitch)+" 半音";
+    var bf=MET_BASE[m.snd], sg=(m.pitch>0?"+":m.pitch<0?"−":"±")+Math.abs(m.pitch);
+    if(bf){ var mi=Math.round(69+12*Math.log2(bf/440))+m.pitch; E("mPit").textContent=FL[(mi%12+12)%12]+(Math.floor(mi/12)-1)+"（"+sg+"）"; }
+    else E("mPit").textContent="声 "+sg+" 半音";
     [["mDen","den"],["mRef","ref"],["mLen","len"]].forEach(function(q){
       Array.prototype.forEach.call(E(q[0]).children,function(b){ b.setAttribute("aria-pressed",b.dataset.v===String(m[q[1]])?"true":"false"); });
     });
@@ -5498,7 +5514,7 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
     b.addEventListener("click",function(){ st.met.sub=p[0]; save(); metUI(); });
     elMSubSeg.appendChild(b);
   });
-  [["mDen",MET_DEN,"den",Number],["mRef",MET_REF,"ref",String],["mLen",MET_LEN,"len",Number]].forEach(function(q){
+  [["mDen",MET_DEN,"den",Number],["mRef",MET_REF,"ref",String],["mLen",MET_LEN,"len",String]].forEach(function(q){
     q[1].forEach(function(p){
       var b=document.createElement("button"); b.type="button"; b.className="sg"; b.dataset.v=String(p[0]); b.textContent=p[1];
       b.addEventListener("click",function(){ st.met[q[2]]=q[3](p[0]); save(); metUI(); });

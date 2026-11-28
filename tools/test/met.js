@@ -101,7 +101,7 @@ const onsets = st => { const t = [...new Set(st.map(x => Math.round(x.t * 1000))
   // ドラムの 6/8：キック(150Hz)は1拍目、スネア(190Hz)は4拍目だけ
   await p.click('#mSnd [data-s="drum"]'); await p.waitForTimeout(300); await setBpm(180);
   await p.evaluate(() => { window.__fv = []; }); await p.click('#mGo'); await p.waitForTimeout(2100); await p.click('#mGo');
-  { const fv = await p.evaluate(() => window.__fv); const kt = fv.filter(x => x[0] === 150).map(x => x[1]), sn = fv.filter(x => x[0] === 190).map(x => x[1]);
+  { const fv = await p.evaluate(() => window.__fv); const kt = fv.filter(x => Math.abs(x[0] - 146.83) < 0.01).map(x => x[1]), sn = fv.filter(x => x[0] === 196).map(x => x[1]);
     const gap = kt.slice(1).map((x, i) => Math.round((x - kt[i]) * 1000)); const ks = sn.length && kt.length ? Math.round((sn[0] - kt[0]) * 1000) : -1;
     say(kt.length >= 2 && gap.every(x => Math.abs(x - 2000) <= 2) && Math.abs(ks - 1000) <= 2, `6/8 のドラムはキックが小節頭、スネアが4拍目（キック間隔 ${gap.join(',')}、スネアまで ${ks}ms）`); }
   for (let i = 0; i < 2; i++) await p.click('#mBtDn');
@@ -111,24 +111,36 @@ const onsets = st => { const t = [...new Set(st.map(x => Math.round(x.t * 1000))
   await p.click('#mDen [data-v="4"]'); await p.click('#mRef [data-v="q"]'); await setBpm(120);
   // 4d) 高さ：+12 半音で電子音の強い拍が 1760→3520Hz、ボイスは再生の速さが 2 倍
   for (let i = 0; i < 12; i++) await p.click('#mPUp');
-  say(await p.textContent('#mPit') === '+12 半音', '高さは +12 まで');
-  await p.click('#mPUp'); say(await p.textContent('#mPit') === '+12 半音', '+12 より上には行かない');
+  say(await p.textContent('#mPit') === 'A7（+12）', `高さは +12 まで、電子音は A6 → A7 と表示（${await p.textContent('#mPit')}）`);
+  await p.click('#mPUp'); say(await p.textContent('#mPit') === 'A7（+12）', '+12 より上には行かない');
+  for (let i = 0; i < 3; i++) await p.click('#mPDn'); say(await p.textContent('#mPit') === 'G♭7（+9）', `黒鍵は ♭ で表示（${await p.textContent('#mPit')}）`);
+  for (let i = 0; i < 3; i++) await p.click('#mPUp');
   await p.evaluate(() => { window.__fv = []; }); await p.click('#mGo'); await p.waitForTimeout(1100); await p.click('#mGo');
   say((await p.evaluate(() => window.__fv)).some(x => x[0] === 3520), '+12 で電子音が1オクターブ上（3520Hz）');
   await p.click('#mSnd [data-s="voice2"]'); await p.waitForTimeout(300);
   for (let i = 0; i < 17; i++) await p.click('#mPDn');
-  say(await p.textContent('#mPit') === '−5 半音', '−5 半音まで下げられる');
+  say(await p.textContent('#mPit') === '声 −5 半音', `ボイスは音名でなく半音で表示（${await p.textContent('#mPit')}）`);
   await p.evaluate(() => { window.__rate = []; }); await p.click('#mGo'); await p.waitForTimeout(1100); await p.click('#mGo');
   { const r = await p.evaluate(() => window.__rate); say(r.length >= 2 && r.every(x => Math.abs(x[0] - Math.pow(2, -5 / 12)) < 1e-4), `ボイスの再生の速さが 2^(-5/12)（${r.length ? r[0][0].toFixed(4) : '-'}）`); }
   for (let i = 0; i < 5; i++) await p.click('#mPUp');
-  // 4e) 長さ：ボイスの「短く」は 0.15 秒＋先出しで切る。電子音の「次の音まで」は次の刻みの直前まで
-  await p.click('#mLen [data-v="0"]');
+  // 4e) 長さは音価。120 BPM（4分=0.5秒）で、ボイスの16分は 先出し＋0.125 秒で切る。電子音の4分は 0.5 秒、8分は 0.25 秒伸ばす
+  await p.click('#mLen [data-v="16"]');
   await p.evaluate(() => { window.__rate = []; }); await p.click('#mGo'); await p.waitForTimeout(1100); await p.click('#mGo');
-  { const r = await p.evaluate(() => window.__rate); say(r.length >= 2 && r.every(x => x[1] <= 0.26), `ボイスの「短く」は 0.26 秒以内（${r.map(x => x[1].toFixed(2)).join(',')}）`); }
-  await p.click('#mSnd [data-s="beep"]'); await p.click('#mLen [data-v="3"]'); await p.waitForTimeout(300);
-  await p.evaluate(() => { window.__dur = []; }); await p.click('#mGo'); await p.waitForTimeout(1300); await p.click('#mGo');
-  { const d = await p.evaluate(() => window.__dur); say(d.length >= 2 && d.every(x => x >= 0.42 && x <= 0.52), `電子音の「次の音まで」は 0.43〜0.51 秒（${d.slice(0, 3).map(x => x.toFixed(2)).join(',')}）`); }
-  await p.click('#mLen [data-v="1"]'); await p.click('#mSnd [data-s="voice2"]'); await p.waitForTimeout(300);
+  { const r = await p.evaluate(() => window.__rate); say(r.length >= 2 && r.every(x => x[1] <= 0.226), `ボイスの16分は 0.226 秒以内（${r.map(x => x[1].toFixed(3)).join(',')}）`); }
+  await p.click('#mSnd [data-s="beep"]'); await p.waitForTimeout(300);
+  for (const [v, sec] of [['4', 0.5], ['8', 0.25], ['t', 1 / 6], ['32', 0.0625]]) {
+    await p.click(`#mLen [data-v="${v}"]`);
+    await p.evaluate(() => { window.__dur = []; }); await p.click('#mGo'); await p.waitForTimeout(1300); await p.click('#mGo');
+    const d = await p.evaluate(() => window.__dur);
+    say(d.length >= 2 && d.every(x => Math.abs(x - (sec + 0.06)) < 0.002), `電子音の ${v === 't' ? '3連' : v + '分'} は ${sec.toFixed(3)} 秒伸ばす（${d.slice(0, 3).map(x => (x - 0.06).toFixed(3)).join(',')}）`);
+  }
+  // 音価はテンポに合わせる：60 BPM の8分は 0.5 秒
+  await setBpm(60); await p.click('#mLen [data-v="8"]');
+  await p.evaluate(() => { window.__dur = []; }); await p.click('#mGo'); await p.waitForTimeout(2300); await p.click('#mGo');
+  { const d = await p.evaluate(() => window.__dur); say(d.length >= 2 && d.every(x => Math.abs(x - 0.56) < 0.002), `60 BPM の8分は 0.5 秒（${d.slice(0, 2).map(x => (x - 0.06).toFixed(3)).join(',')}）`); }
+  await setBpm(120);
+  say(/8分の長さ/.test(await p.textContent('#mSum')), '下の行に「8分の長さ」と出る');
+  await p.click('#mLen [data-v="nat"]'); await p.click('#mSnd [data-s="voice2"]'); await p.waitForTimeout(300);
 
   // 5) ＋− と長押し
   let b0 = +(await p.textContent('#mBpm'));
@@ -164,20 +176,20 @@ const onsets = st => { const t = [...new Set(st.map(x => Math.round(x.t * 1000))
   await L.tab(p, 'met'); say(await p.getAttribute('#mGo', 'aria-pressed') === 'false', '戻るとスタートの表示');
 
   // 9) 保存：読み込み直しても同じ設定
-  await p.click('#mDen [data-v="8"]'); await p.click('#mRef [data-v="dq"]'); await p.click('#mLen [data-v="2"]'); await p.click('#mPUp'); await p.click('#mPUp');
+  await p.click('#mDen [data-v="8"]'); await p.click('#mRef [data-v="dq"]'); await p.click('#mLen [data-v="16"]'); await p.click('#mPUp'); await p.click('#mPUp');
   const keep = await p.evaluate(() => [document.getElementById('mBpm').textContent, document.getElementById('mBt').textContent]);
   const keep2 = await p.evaluate(() => [document.getElementById('mUnit').textContent, document.querySelector('#mLen [aria-pressed="true"]').dataset.v, document.getElementById('mPit').textContent]);
   await p.reload(); await L.start(p); await L.tab(p, 'met');
   const got = await p.evaluate(() => [document.getElementById('mBpm').textContent, document.getElementById('mBt').textContent, document.querySelector('#mSnd [aria-pressed="true"]').dataset.s]);
   say(got[0] === keep[0] && got[1] === keep[1] && got[2] === 'voice2', `読み込み直しても設定が残る（${got.join(' / ')}）`);
   const got2 = await p.evaluate(() => [document.getElementById('mUnit').textContent, document.querySelector('#mLen [aria-pressed="true"]').dataset.v, document.getElementById('mPit').textContent]);
-  say(got2.join('|') === keep2.join('|') && got2[2] === '+2 半音', `拍子の音符・基準・長さ・高さも残る（${got2.join(' / ')}）`);
+  say(got2.join('|') === keep2.join('|') && got2[1] === '16' && got2[2] === '声 +2 半音', `拍子の音符・基準・長さ・高さも残る（${got2.join(' / ')}）`);
   // 10) 壊れた保存値でも起動する
-  await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('tuning4')); s.met = { bpm: 9999, beats: 'x', sub: 7, snd: 'zzz', acc: [5, null], vol: -3, den: 3, ref: 'x', len: 9, pitch: 40 }; localStorage.setItem('tuning4', JSON.stringify(s)); });
+  await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('tuning4')); s.met = { bpm: 9999, beats: 'x', sub: 7, snd: 'zzz', acc: [5, null], vol: -3, den: 3, ref: 'x', len: 2, pitch: 40 }; localStorage.setItem('tuning4', JSON.stringify(s)); });
   await p.reload(); await L.start(p); await L.tab(p, 'met');
   const g2 = await p.evaluate(() => [document.getElementById('mBpm').textContent, document.querySelectorAll('#mBeats .mb').length, document.getElementById('mVol').value]);
   say(g2[0] === '120' && g2[1] === 4 && g2[2] === '80', `壊れた保存値は既定に戻す（${g2.join(' / ')}）`);
-  say(await p.textContent('#mBt') === '4 / 4' && await p.textContent('#mPit') === '±0 半音' && /4分/.test(await p.textContent('#mUnit')), '壊れた拍子・高さも既定に戻す');
+  say(await p.textContent('#mBt') === '4 / 4' && await p.textContent('#mPit') === 'E7（±0）' && /4分/.test(await p.textContent('#mUnit')) && await p.getAttribute('#mLen [data-v="nat"]', 'aria-pressed') === 'true', `壊れた拍子・高さ・長さも既定に戻す（${await p.textContent('#mPit')}）`);
   // 11) 声はファイルを取りに行かない（通信が切れていても声で鳴る）
   { const o2 = await L.open({}); const q = o2.page; await q.addInitScript(HOOK); await q.reload(); await L.start(q);
     await q.route('**/*.wav', r => r.abort()); await q.context().setOffline(true);
