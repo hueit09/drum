@@ -57,10 +57,10 @@ const onsets = st => { const t = [...new Set(st.map(x => Math.round(x.t * 1000))
 
   // 4) 音ごとに：鳴る・割れない（音量 100 で 1.0 未満）・エラーなし
   await p.evaluate(() => { const r = document.getElementById('mVol'); r.value = 100; r.dispatchEvent(new Event('input')); });
-  for (const k of ['click', 'beep', 'wood', 'cow', 'stick', 'drum', 'voice']) {
-    if (k === 'voice') await p.evaluate(() => { window.__vox = []; });
+  for (const k of ['click', 'beep', 'wood', 'cow', 'stick', 'drum', 'voice', 'voice2']) {
+    if (/^voice/.test(k)) await p.evaluate(() => { window.__vox = []; });
     await p.click(`#mSnd [data-s="${k}"]`); await p.waitForTimeout(700);
-    if (k === 'voice') say((await p.evaluate(() => window.__vox)).length === 1, 'ボイス：選んだ1回目から声で鳴る（電子音にならない）');
+    if (/^voice/.test(k)) say((await p.evaluate(() => window.__vox)).length === 1, `${k}：選んだ1回目から声で鳴る（電子音にならない）`);
     await p.evaluate(() => { window.__pk = 0; window.__vox = []; });
     await p.click('#mSubSeg [data-s="4"]');
     await p.click('#mGo'); await p.waitForTimeout(2300); await p.click('#mGo');
@@ -68,11 +68,21 @@ const onsets = st => { const t = [...new Set(st.map(x => Math.round(x.t * 1000))
     say(pk > 0.05 && pk < 1, `${k}：鳴って割れない（最大 ${pk.toFixed(2)}）`);
     if (k === 'voice') {
       const vx = await p.evaluate(() => window.__vox.map(x => Math.round(x * 1000)));
-      // one(0) e(4950) and(4597) a(5184) two(375) …
-      say(vx[0] === 0 && vx[1] === 4950 && vx[2] === 4597 && vx[3] === 5184 && vx[4] === 375, `ボイス：16分で one e and a two の順（${vx.slice(0, 5).join(',')}）`);
+      // one e and a two の素材の位置（ms）
+      const EXP = [0, 7705, 7175, 8225, 510];
+      say(vx.slice(0, 5).every((x, i) => x === EXP[i]), `ボイス：16分で one e and a two の順（${vx.slice(0, 5).join(',')}）`);
     }
   }
   await p.click('#mSubSeg [data-s="1"]');
+  // 4b) 声は子音のぶん早く鳴らし始め、母音の頭が 500ms おきにそろう（ボイス 女・120・4分）
+  { const LEAD = {"0": 0.025, "485": 0.065, "1000": 0.065, "1540": 0.09, "2085": 0.045, "2645": 0.085, "3190": 0.09, "3765": 0.0, "4270": 0.005, "4825": 0.0, "5335": 0.0, "5940": 0.065, "6510": 0.01, "6960": 0.0, "7415": 0.0, "7875": 0.085, "8420": 0.005};
+    await p.evaluate(() => { const r = document.getElementById('mRng'); r.value = 120; r.dispatchEvent(new Event('input')); window.__st = []; window.__vx2 = []; const o = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (w, off) { if (this.buffer && this.buffer.duration > 3) window.__vx2.push([w, off]); return o.apply(this, arguments); }; });
+    await p.click('#mGo'); await p.waitForTimeout(2300); await p.click('#mGo');
+    const v = await p.evaluate(() => window.__vx2);
+    const beat = v.map(([w, off]) => Math.round((w + (LEAD[Math.round(off * 1000)] || 0)) * 1000));
+    const d = beat.slice(1).map((x, i) => x - beat[i]);
+    const early = v.some(([w, off]) => (LEAD[Math.round(off * 1000)] || 0) > 0.03);
+    say(v.length >= 4 && early && d.every(x => Math.abs(x - 500) <= 1), `声の母音の頭が 500ms おき（${d.join(',')}）`); }
 
   // 5) ＋− と長押し
   let b0 = +(await p.textContent('#mBpm'));
@@ -111,7 +121,7 @@ const onsets = st => { const t = [...new Set(st.map(x => Math.round(x.t * 1000))
   const keep = await p.evaluate(() => [document.getElementById('mBpm').textContent, document.getElementById('mBt').textContent]);
   await p.reload(); await L.start(p); await L.tab(p, 'met');
   const got = await p.evaluate(() => [document.getElementById('mBpm').textContent, document.getElementById('mBt').textContent, document.querySelector('#mSnd [aria-pressed="true"]').dataset.s]);
-  say(got[0] === keep[0] && got[1] === keep[1] && got[2] === 'voice', `読み込み直しても設定が残る（${got.join(' / ')}）`);
+  say(got[0] === keep[0] && got[1] === keep[1] && got[2] === 'voice2', `読み込み直しても設定が残る（${got.join(' / ')}）`);
   // 10) 壊れた保存値でも起動する
   await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('tuning4')); s.met = { bpm: 9999, beats: 'x', sub: 7, snd: 'zzz', acc: [5, null], vol: -3 }; localStorage.setItem('tuning4', JSON.stringify(s)); });
   await p.reload(); await L.start(p); await L.tab(p, 'met');
