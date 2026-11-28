@@ -132,12 +132,12 @@ const onsets = st => { const t = [...new Set(st.map(x => Math.round(x.t * 1000))
     await p.click(`#mLen [data-v="${v}"]`);
     await p.evaluate(() => { window.__dur = []; }); await p.click('#mGo'); await p.waitForTimeout(1300); await p.click('#mGo');
     const d = await p.evaluate(() => window.__dur);
-    say(d.length >= 2 && d.every(x => Math.abs(x - (sec + 0.06)) < 0.002), `電子音の ${v === 't' ? '3連' : v + '分'} は ${sec.toFixed(3)} 秒伸ばす（${d.slice(0, 3).map(x => (x - 0.06).toFixed(3)).join(',')}）`);
+    say(d.length >= 2 && d.every(x => Math.abs(x - (sec + 0.03)) < 0.002), `電子音の ${v === 't' ? '3連' : v + '分'} は ${sec.toFixed(3)} 秒伸ばす（${d.slice(0, 3).map(x => (x - 0.03).toFixed(3)).join(',')}）`);
   }
   // 音価はテンポに合わせる：60 BPM の8分は 0.5 秒
   await setBpm(60); await p.click('#mLen [data-v="8"]');
   await p.evaluate(() => { window.__dur = []; }); await p.click('#mGo'); await p.waitForTimeout(2300); await p.click('#mGo');
-  { const d = await p.evaluate(() => window.__dur); say(d.length >= 2 && d.every(x => Math.abs(x - 0.56) < 0.002), `60 BPM の8分は 0.5 秒（${d.slice(0, 2).map(x => (x - 0.06).toFixed(3)).join(',')}）`); }
+  { const d = await p.evaluate(() => window.__dur); say(d.length >= 2 && d.every(x => Math.abs(x - 0.53) < 0.002), `60 BPM の8分は 0.5 秒（${d.slice(0, 2).map(x => (x - 0.03).toFixed(3)).join(',')}）`); }
   await setBpm(120);
   say(/8分の長さ/.test(await p.textContent('#mSum')), '下の行に「8分の長さ」と出る');
   await p.click('#mLen [data-v="nat"]'); await p.click('#mSnd [data-s="voice2"]'); await p.waitForTimeout(300);
@@ -156,9 +156,10 @@ const onsets = st => { const t = [...new Set(st.map(x => Math.round(x.t * 1000))
   say(+(await p.textContent('#mBpm')) <= 300, '300 で止まる');
 
   // 6) タップ：400ms おき → 150 前後
-  for (let i = 0; i < 5; i++) { await p.click('#mTap'); await p.waitForTimeout(400); }
+  // テスト側の操作の遅れが混ざらないよう、ページの中で 400ms おきに押す
+  await p.evaluate(() => new Promise(res => { let n = 0; const f = () => { document.getElementById('mTap').click(); if (++n < 5) setTimeout(f, 400); else res(); }; f(); }));
   const tb = +(await p.textContent('#mBpm'));
-  say(tb >= 140 && tb <= 160, `400ms おきのタップで約150（${tb}）`);
+  say(tb >= 147 && tb <= 153, `400ms おきのタップで 150 前後（${tb}）`);
 
   // 7) 拍子 1〜12
   for (let i = 0; i < 15; i++) await p.click('#mBtUp');
