@@ -97,7 +97,7 @@ async function preset(p, pre) {
     }
   }
   say(nOut === 0, `全5キット×12キー（${nCard}台）：最初から張れない高さ ${nOut}台`);
-  say(worst.c <= 3, `物理モデルの音を TAUT の読み方で読む：${nSyn}台、レシピの実音から最大 ${worst.c.toFixed(1)}¢（${worst.s}）`);
+  say(worst.c <= 3, `作った音を TAUT の読み方で読む：${nSyn}台、レシピの実音から最大 ${worst.c.toFixed(1)}¢（${worst.s}）`);
   console.log(`      タムが落ち着いたあと（0.6〜1.2秒）の高さはレシピの ${lateMin.toFixed(0)}〜${lateMax.toFixed(0)}¢（叩いた直後の上ずりの分）`);
   console.log(`      作る時間（この環境・Worker）：1台 平均 ${(tSum / nSyn / 1000).toFixed(2)} 秒、最大 ${(tMax / 1000).toFixed(2)} 秒`);
   say((await p.evaluate(() => window.__tautPMstate())).worker, 'Worker で作っている（画面が固まらない）');
@@ -258,9 +258,9 @@ async function preset(p, pre) {
     const c = (await cards(p4))[2];
     const x = await p4.evaluate(a => window.__tautPM({ kind: a.kind, f: a.hz, dia: a.dia, dep: a.dep, iv: a.iv }), c);
     const sr = await p4.evaluate(() => new AudioContext().sampleRate);
-    const f = pitch(x, sr, c.hz, 0.12, 0.34), ce = 1200 * Math.log2(f / c.hz);
+    const f = await p4.evaluate(a => window.__tautRead(a.x, a.sr, a.hz), { x, sr, hz: c.hz }), ce = 1200 * Math.log2(f / c.hz);
     const wk = (await p4.evaluate(() => window.__tautPMstate())).worker;
-    say(!wk && Math.abs(ce) <= 5 && o4.errs.length === 0, `Worker なし：画面のスレッドで作って ${f.toFixed(2)}Hz（${ce.toFixed(1)}¢）${o4.errs.join(' ')}`);
+    say(!wk && Math.abs(ce) <= 3 && o4.errs.length === 0, `Worker なし：画面のスレッドで作って ${f.toFixed(2)}Hz（${ce.toFixed(1)}¢）${o4.errs.join(' ')}`);
     await o4.browser.close();
   }
   say(o.errs.length === 0, 'エラーなし ' + o.errs.join(' | '));
