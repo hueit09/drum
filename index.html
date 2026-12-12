@@ -361,6 +361,10 @@ button.pv.on .pvh{opacity:.55}
 .kitply:active{transform:scale(.97)}
 .kitply.on{background:var(--acc);color:var(--acc-fg);border-color:var(--acc)}
 .whply{max-width:300px;margin:0}
+.smroom{display:flex;align-items:center;gap:6px;margin:-4px 0 12px;font-size:11.5px;color:var(--dim)}
+.smroom span{margin-right:auto}
+.smroom button{min-height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:12px;font-weight:600}
+.smroom button[aria-pressed="true"]{background:var(--acc);color:var(--acc-fg);border-color:var(--acc)}
 .warn.fixd{background:var(--sunk);color:var(--dim)}
 .wait{animation:smw 1.1s ease-in-out infinite}
 @keyframes smw{50%{opacity:.55}}
@@ -962,6 +966,10 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
       </div>
     </div>
     <button class="kitply" id="kitPly" type="button" data-lbl="▶ キット全体を鳴らす">▶ キット全体を鳴らす</button>
+    <div class="smroom" id="smRoom" role="group" aria-label="試し打ちの響き">
+      <span>試し打ちの響き</span>
+      <button type="button" data-room="1">部屋</button><button type="button" data-room="0">なし（太鼓だけ）</button>
+    </div>
     <div class="cards" id="cards"></div>
     <div id="cmpWrap" hidden>
       <div class="cap" style="margin:24px 0 8px 3px">キー比較 ／ 打面ラグ値</div>
@@ -1267,7 +1275,7 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
       <div class="bd">
         <p>レシピの各ドラムの<strong>「実音」の表示を押すと</strong>、その高さで太鼓らしい音が鳴ります。キックはビーターの当たり、スネアはスナッピー入りです。<strong>「キット全体を鳴らす」</strong>は、キックとスネアのあとタムを高い順に回し、キックで締めます。もう一度押すと止まります。音作りの輪は、回して離すとその高さで鳴ります。</p>
         <p>音は<strong>物理モデル</strong>で作っています。打面と裏面の2枚の膜を波の式で解き、胴の中の空気（2枚をつなぐばね）、膜の上下の空気の重さ、叩いた強さで張力が上がること（叩いた直後に音程が上ずって落ち着く）、スティック（しなりのある棒）やビーターの当たり方、膜の縁に揺らされる胴の響き、裏面に当たって跳ねるスナッピーまでを一緒に計算します。キットの口径・深さ・表裏の差がそのまま音に入ります。</p>
-        <p>出来上がった音は、TAUT の実音モードで読むとレシピの実音ぴったりになるように合わせています（本物の太鼓を TAUT で合わせたときと同じ関係）。叩いた直後の上ずりがあるので、落ち着いたあとの音は少し低めに聞こえます。1台の計算に端末で1〜数秒かかるので、レシピを開くと裏で前もって作り、まだのときはボタンに「作っています…」と出ます。ヘッドの銘柄やミュートの違いまでは入れていないので、「この高さだとこう鳴る」を比べるためのものと考えてください。キックとスネアの実音はもともと参考値なので、聞こえ方も参考です。</p>
+        <p>出来上がった音は、TAUT の実音モードで読むとレシピの実音ぴったりになるように合わせています（本物の太鼓を TAUT で合わせたときと同じ関係）。叩いた直後の上ずりがあるので、落ち着いたあとの音は少し低めに聞こえます。余韻は本物のタムと同じくらい（実音で2〜3秒）続きます。<strong>「試し打ちの響き」</strong>で「部屋」を選ぶと、4.2×5.0×2.7m のドラム部屋で約1.7m 離れたマイクに入る響き（壁ごとの反射を鏡像法で計算し、その先は同じ吸音から出した残響で減らしたもの）を、太鼓の近くの音より7dB ほど下で足します。「なし」は太鼓だけの音です。「キット全体を鳴らす」では、人が叩くように強さとタイミングを少しずつ揺らします。1台の計算に端末で1〜数秒かかるので、レシピを開くと裏で前もって作り、まだのときはボタンに「作っています…」と出ます。ヘッドの銘柄やミュートの違いまでは入れていないので、「この高さだとこう鳴る」を比べるためのものと考えてください。キックとスネアの実音はもともと参考値なので、聞こえ方も参考です。</p>
         <p><strong>張れない高さは選べません。</strong>タムは口径の目安（「口径と深さ」の帯）から、打面で3半音、裏面で7半音より外を張れない高さとしています。たとえば 10" なら打面 165–329 Hz の外です。キックは打面 44–120 Hz、スネアは 140–480 Hz を大まかな枠にしています。この外になる −／＋、表裏の差、タムの高さの段、音作りの輪の目盛りは、押せないか、はじめから出てきません。</p>
         <p>キーを変えて、選んでいた高さが張れなくなったときは、張れるいちばん近い高さで出して<strong>「寄せています」</strong>と書きます。選んだ段は覚えているので、キーを戻せば元の高さに戻ります。帯の中でも端に近いときは、これまでどおり「張力低め／高め」の注意が出ます。</p>
       </div>
@@ -1429,9 +1437,9 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
 // しなりでつないだもの）／ビーターの当たり、膜の縁に揺らされる胴の曲げ振動、裏面に当たって跳ねる
 // スナッピーまでを、同じ時間刻みで一緒に進める。
 var PM_DEF={
-  tom:{mu:1.5,mr:0.004,mx:0.6,sx:0.3,sm:0.007,mt:0.001,fr:1500,v:2.3,K:3e8,al:1.5,tr:0.006,Th:0.8,shQ:120,fsT:14000},
-  snare:{mu:0.5,mr:0.004,mx:0.6,sx:0.15,sm:0.007,mt:0.001,fr:1500,v:3.5,K:3e8,al:1.5,tr:0.006,Th:0.3,shg:100,shQ:60,sg:0.006,wg:0.01,wK:1e7,mw:1e-4,wf:80,fsT:22000},
-  kick:{mu:1.5,mr:0.02,mx:0.2,sx:0,sm:0.11,mt:0.002,fr:400,v:1.6,K:2e7,al:2.0,tr:0.02,sg:0.002,Th:0.2,shg:300,shQ:40,fsT:12000}
+  tom:{mu:1.5,mr:0.004,mx:0.6,sx:0.3,sm:0.007,mt:0.001,fr:1500,v:2.3,K:3e8,al:1.5,tr:0.006,Th:1.2,shQ:200,Tn:0.25,fsT:16000},
+  snare:{mu:0.5,mr:0.004,mx:0.6,sx:0.15,sm:0.007,mt:0.001,fr:1500,v:3.5,K:3e8,al:1.5,tr:0.006,Th:0.7,T1:1.2,shg:100,shQ:90,Tn:0.2,wz:0.03,sg:0.006,wg:0.01,wK:1e7,mw:3e-5,wf:80,fsT:22000},
+  kick:{mu:1.5,mr:0.02,mx:0.2,sx:0,sm:0.11,mt:0.002,fr:400,v:1.6,K:2e7,al:2.0,tr:0.02,sg:0.002,Th:0.25,shg:300,shQ:80,Tn:0.2,fsT:12000}
 };
 function pmDrum(o0){
   var o={}, key, df=PM_DEF[o0.kind]||PM_DEF.tom, i, j, q, p, x, y;
@@ -1443,9 +1451,9 @@ function pmDrum(o0){
   // 実音 f になる膜の波の速さ（空気の重さで下がる分を見込む）。裏は表裏の差（打面/裏面=2^(-iv/12)）
   var cT=2*Math.PI*a*f/2.405*Math.sqrt(1+MU), cB=cT*Math.pow(2,iv/12), cm=Math.max(cT,cB);
   // 減衰：膜全体がふくらむ形（実音）は T1、ほかの形は Th。格子の細かすぎる振動だけ σ1k² で消す
-  var T1=o.T1||(kind==="kick"?0.7:kind==="snare"?0.45:(2.0+0.13*(o.dia-10)));
+  var T1=o.T1||(kind==="kick"?0.7:kind==="snare"?0.8:(3.0+0.15*(o.dia-10)));
   var s0=6.91/T1*(1+MU), sh=Math.max(0,6.91/o.Th-s0);
-  var s1=6.91/0.08/Math.pow(2*Math.PI*4000/cT,2), s1b=s1*(cT/cB)*(cT/cB);
+  var s1=6.91/(o.Tn||0.08)/Math.pow(2*Math.PI*4000/cT,2), s1b=s1*(cT/cB)*(cT/cB);
   // 格子の細かさ：シミュレーションの標本化周波数が fsT 前後になるように
   var lam0=0.6, N=Math.round(o.fsT*lam0*D/cm); N=Math.max(30,Math.min(80,N));
   var h=D/N, sm1=4*Math.max(s1,s1b)/(h*cm), lam=Math.min(lam0,(-sm1+Math.sqrt(sm1*sm1+1.7))/2);
@@ -1484,7 +1492,7 @@ function pmDrum(o0){
   // 線ごとに重さとばねを少しずつ変える（そろうと一斉に跳ねて、太鼓の音より低い周期の音になる）
   var rs=12345; function rnd(){ rs=(rs*1103515245+12345)&0x7fffffff; return rs/0x7fffffff; }
   for(q=0;q<NS;q++){ var L=disk((-0.4+0.8*q/(NS-1))*a,(q%2?0.015:-0.015)*a,1.2*h), m1=mw*(0.6+0.8*rnd()), w1=2*Math.PI*o.wf*(0.6+1.4*rnd());
-    SW.push({L:L,m:m1,kw:m1*w1*w1,cw:2*m1*w1*0.3,c:kk*c2(L)/(A*rhoB*gm0),z:0,zv:0}); }
+    SW.push({L:L,m:m1,kw:m1*w1*w1,cw:2*m1*w1*(o.wz||0.3),c:kk*c2(L)/(A*rhoB*gm0),z:0,zv:0}); }
   // 胴：縁の力（張力×傾き）の n 次の成分で、円筒の曲げ振動（周方向に n 個の波）を揺らす
   var BD=[], inm=new Uint8Array(n); for(q=0;q<M;q++) inm[I[q]]=1;
   for(q=0;q<M;q++){ p=I[q]; if(!inm[p-1]||!inm[p+1]||!inm[p-W]||!inm[p+W]){ x=(p%W-cx)*h; y=((p/W|0)-cx)*h; BD.push([p,Math.atan2(y,x),a-Math.sqrt(x*x+y*y)+h*0.5]); } }
@@ -1569,9 +1577,63 @@ function pmLP(x,sr,fc){ // 2次の低域通過を2回（12dB/oct ×2）
   var b0=(1-cs)/2/a0, b1=(1-cs)/a0, b2=b0, a1=-2*cs/a0, a2=(1-al)/a0, r, i;
   for(r=0;r<2;r++){ var x1=0,x2=0,y1=0,y2=0; for(i=0;i<x.length;i++){ var y=b0*x[i]+b1*x1+b2*x2-a1*y1-a2*y2; x2=x1;x1=x[i];y2=y1;y1=y;x[i]=y; } }
 }
+// y の Lc より後ろを、終わりの 0.2 秒に鳴っている強い山（最大10本）の減衰する正弦の和で埋める
+function pmTail(y,Lc,sr,fmax,f0){
+  var W2=Math.floor(0.2*sr), e0=Lc-W2, N2=1, i, j, t;
+  if(e0<0) return;
+  while(N2<W2*4) N2<<=1;
+  var re=new Float64Array(N2), im=new Float64Array(N2);
+  for(i=0;i<W2;i++) re[i]=y[e0+i]*(0.5-0.5*Math.cos(2*Math.PI*i/W2));
+  pmFFT(re,im);
+  var H=N2>>1, mg=new Float64Array(H), mx=0;
+  for(i=0;i<H;i++){ mg[i]=Math.hypot(re[i],im[i]); if(i*sr/N2>25&&mg[i]>mx) mx=mg[i]; }
+  var pks=[];
+  for(i=5;i<H-5;i++){ var fq=i*sr/N2; if(fq<25||fq>fmax) continue;
+    if(mg[i]>mx*0.003){ var top=true; for(j=-5;j<=5;j++) if(mg[i+j]>mg[i]) top=false; if(top) pks.push(i); } }
+  pks.sort(function(a,b){ return mg[b]-mg[a]; }); pks=pks.slice(0,10);
+  // それぞれの山の周波数と減り方（前半と後半の強さの比）
+  var P=[];
+  pks.forEach(function(bk){
+    var y0=Math.log(mg[bk-1]), y1=Math.log(mg[bk]), y2=Math.log(mg[bk+1]), dd=(y0-2*y1+y2)?0.5*(y0-y2)/(y0-2*y1+y2):0;
+    var om=2*Math.PI*(bk+dd)/N2, h=W2>>1;
+    function amp(a,b){ var c=0,s2=0,t2,wv; for(t2=a;t2<b;t2++){ wv=0.5-0.5*Math.cos(2*Math.PI*(t2-a)/(b-a)); c+=y[t2]*Math.cos(om*t2)*wv; s2+=y[t2]*Math.sin(om*t2)*wv; } return Math.hypot(c,s2); }
+    var al=Math.log(Math.max(1e-12,amp(e0,e0+h))/Math.max(1e-12,amp(e0+h,Lc)))/(h/sr);
+    al=Math.max(6.91/6,Math.min(6.91/0.06,al||6.91/0.5));
+    P.push({om:om,al:al/sr});
+  });
+  if(!P.length) return;
+  // 振幅と位相：最後の 0.1 秒に、全部の正弦をまとめて最小二乗で合わせる
+  var K=P.length*2, Wf=Math.floor(0.1*sr), te=Lc-Wf, G=[], r=new Float64Array(K), bs=new Float64Array(K), k2;
+  for(i=0;i<K;i++) G.push(new Float64Array(K));
+  for(t=te;t<Lc;t++){
+    for(k2=0;k2<P.length;k2++){ var dc2=Math.exp(-P[k2].al*(t-te)); bs[2*k2]=dc2*Math.sin(P[k2].om*t); bs[2*k2+1]=dc2*Math.cos(P[k2].om*t); }
+    for(i=0;i<K;i++){ r[i]+=bs[i]*y[t]; for(j=i;j<K;j++) G[i][j]+=bs[i]*bs[j]; }
+  }
+  var tr=0; for(i=0;i<K;i++){ for(j=0;j<i;j++) G[i][j]=G[j][i]; tr+=G[i][i]; }
+  for(i=0;i<K;i++) G[i][i]+=tr/K*1e-6;
+  // ガウスの消去
+  for(i=0;i<K;i++){ var pv=i; for(j=i+1;j<K;j++) if(Math.abs(G[j][i])>Math.abs(G[pv][i])) pv=j;
+    var tg=G[i]; G[i]=G[pv]; G[pv]=tg; var tv=r[i]; r[i]=r[pv]; r[pv]=tv;
+    if(!G[i][i]) return;
+    for(j=i+1;j<K;j++){ var m=G[j][i]/G[i][i]; if(!m) continue; for(k2=i;k2<K;k2++) G[j][k2]-=m*G[i][k2]; r[j]-=m*r[i]; } }
+  var cf=new Float64Array(K);
+  for(i=K-1;i>=0;i--){ var sm=r[i]; for(j=i+1;j<K;j++) sm-=G[i][j]*cf[j]; cf[i]=sm/G[i][i]; }
+  // 合わせた和が元の音より大きくずれる（合わせ損ねた）なら使わない
+  var e1=0,e2=0;
+  for(t=te;t<Lc;t++){ var v=0; for(k2=0;k2<P.length;k2++){ var d3=Math.exp(-P[k2].al*(t-te)); v+=d3*(cf[2*k2]*Math.sin(P[k2].om*t)+cf[2*k2+1]*Math.cos(P[k2].om*t)); } e1+=y[t]*y[t]; e2+=(y[t]-v)*(y[t]-v); }
+  if(!(e2<0.6*e1)) return;
+  // 続ける（回転で計算）。終わりの 60ms で元の音から入れ替える
+  var xf=Math.floor(0.06*sr), st0=Lc-xf;
+  var Z=P.map(function(p,k3){ var d4=Math.exp(-p.al*(st0-te)); return {re:d4*Math.cos(p.om*st0),im:d4*Math.sin(p.om*st0),cr:Math.exp(-p.al)*Math.cos(p.om),ci:Math.exp(-p.al)*Math.sin(p.om),a:cf[2*k3],b:cf[2*k3+1]}; });
+  for(t=st0;t<y.length;t++){
+    var v2=0;
+    for(k2=0;k2<Z.length;k2++){ var z=Z[k2]; v2+=z.a*z.im+z.b*z.re; var nr=z.re*z.cr-z.im*z.ci; z.im=z.re*z.ci+z.im*z.cr; z.re=nr; }
+    if(t<Lc){ var g=(t-st0)/xf; y[t]=y[t]*(1-g)+v2*g; } else y[t]=v2;
+  }
+}
 // o: {kind,f,dia,dep,iv}、sr: 出力の標本化周波数。戻り値は Float32Array（ピーク 0.9）
 function pmRender(o,sr){
-  var kind=o.kind, simDur=kind==="tom"?0.7:kind==="snare"?0.6:0.6, outDur=kind==="tom"?(1.6+0.05*Math.max(0,o.dia-10)):kind==="snare"?0.75:0.9;
+  var kind=o.kind, simDur=kind==="tom"?0.7:kind==="snare"?0.6:0.6, outDur=kind==="tom"?(3.0+0.1*Math.max(0,o.dia-10)):kind==="snare"?1.1:1.2;
   var r=pmDrum({kind:kind,f:o.f,dia:o.dia,dep:o.dep,iv:o.iv,dur:simDur}), x=r.x, fs=r.fs, i;
   // 叩いた直後の上ずりが落ち着いたところの高さを、レシピの実音に合わせる
   // TAUT の実音モードは打点から 200ms と 340ms で読むので、その辺り（叩いた直後の上ずりが少し残る所）で合わせる。
@@ -1593,20 +1655,12 @@ function pmRender(o,sr){
     if(!(err>0.9&&err<1.1)||Math.abs(1200*Math.log(err)/Math.LN2)<1) break;
     rat*=err;
   }
-  // 余韻：シミュレーションの終わりからは、実音の減衰する正弦でつなぐ
+  // 余韻：シミュレーションの終わりからは、そのとき鳴っている振動の形（いくつもの山）を、それぞれの
+  // 高さ・減り方・位相のまま、減衰する正弦の和で続ける。小さく揺れている膜は線形なので、計算を続けた場合と同じになる
   var Lc=Math.min(Ls,y.length);
-  if(Lc<y.length){
-    var w=Math.floor(0.12*sr), e0=Lc-w, f=o.f, om=2*Math.PI*f/sr, h1=0, h2=0, ss=0, sc=0, cc=0, ys=0, yc=0;
-    for(i=e0;i<e0+w/2;i++) h1+=y[i]*y[i]; for(i=e0+w/2;i<Lc;i++) h2+=y[i]*y[i];
-    var al=Math.log(Math.max(1e-12,h1)/Math.max(1e-12,h2))/2/(w/2/sr); al=Math.max(6.91/5,Math.min(6.91/0.25,al||1));
-    var te=Lc-w/2;
-    for(i=te;i<Lc;i++){ var dcy=Math.exp(-al*(i-te)/sr), s1=Math.sin(om*i)*dcy, c1=Math.cos(om*i)*dcy; ss+=s1*s1; sc+=s1*c1; cc+=c1*c1; ys+=y[i]*s1; yc+=y[i]*c1; }
-    var det=ss*cc-sc*sc, A=det?(ys*cc-yc*sc)/det:0, B=det?(yc*ss-ys*sc)/det:0, xf=Math.floor(0.04*sr);
-    for(i=Lc-xf;i<y.length;i++){ var tl=Math.exp(-al*(i-te)/sr)*(A*Math.sin(om*i)+B*Math.cos(om*i));
-      if(i<Lc){ var g=(i-(Lc-xf))/xf; y[i]=y[i]*(1-g)+tl*g; } else y[i]=tl; }
-  }
+  if(Lc<y.length) pmTail(y,Lc,sr,Math.min(12000,0.45*fs*rat),o.f);
   // 直流を除き、終わりをなめらかに、ピーク 0.9
-  var dc=0, pk=0, fo=Math.floor(0.25*sr), z1=0, z0=0;
+  var dc=0, pk=0, fo=Math.floor((kind==="tom"?0.5:0.3)*sr), z1=0, z0=0;
   for(i=0;i<y.length;i++){ var v=y[i]-z0+0.995*z1; z0=y[i]; z1=v; y[i]=v; }
   for(i=0;i<y.length;i++){ if(i>y.length-fo) y[i]*=(y.length-i)/fo; if(Math.abs(y[i])>pk) pk=Math.abs(y[i]); }
   if(pk>0) for(i=0;i<y.length;i++) y[i]*=0.9/pk;
@@ -2222,16 +2276,61 @@ function pmRender(o,sr){
     if(SM.timer){ clearTimeout(SM.timer); SM.timer=0; }
     if(SM.btn){ SM.btn.classList.remove("on","wait"); if(SM.btn.dataset.lbl) SM.btn.textContent=SM.btn.dataset.lbl; SM.btn=null; }
   }
-  // 1台ぶん。at は ac の時刻
-  function smHit(a,d,b,at){
+  // 部屋の響き：鏡像法（壁ごとの反射を、壁の向こうの鏡像の音源として足す）で、4.2×5.0×2.7m の
+  // ドラム部屋の反射を 0.1 秒ぶん作り、その先は同じ吸音から出した残響時間で減る拡散音でつなぐ。
+  // 吸音は低・中・高の3帯で変え（低い音ほど長く残る）、帯ごとに作って足す。部屋のマイクは太鼓から約1.7m
+  var ROOM={ir:null,sr:0,cv:null,wet:null,ctx:null};
+  function roomIR(sr){
+    var Lr=[4.2,5.0,2.7], S=[2.1,1.8,0.7], Rm=[2.7,3.3,1.7], c=343, len=Math.floor(0.9*sr);
+    var V=Lr[0]*Lr[1]*Lr[2], A=2*(Lr[0]*Lr[1]+Lr[0]*Lr[2]+Lr[1]*Lr[2]);
+    var BANDS=[[0,300,0.12],[300,2000,0.25],[2000,20000,0.38]], out=new Float32Array(len), seed=7;
+    function rnd(){ seed=(seed*1103515245+12345)&0x7fffffff; return seed/0x7fffffff*2-1; }
+    var d0=Math.sqrt(Math.pow(S[0]-Rm[0],2)+Math.pow(S[1]-Rm[1],2)+Math.pow(S[2]-Rm[2],2));
+    BANDS.forEach(function(B){
+      var ir=new Float32Array(len), be=Math.sqrt(1-B[2]), R=6, l,m,n,u,v,w;
+      for(u=0;u<2;u++) for(v=0;v<2;v++) for(w=0;w<2;w++) for(l=-R;l<=R;l++) for(m=-R;m<=R;m++) for(n=-R;n<=R;n++){
+        var x=(1-2*u)*S[0]+2*l*Lr[0]-Rm[0], y=(1-2*v)*S[1]+2*m*Lr[1]-Rm[1], z=(1-2*w)*S[2]+2*n*Lr[2]-Rm[2];
+        var d=Math.sqrt(x*x+y*y+z*z), t=d/c*sr; if(t>=0.1*sr) continue;
+        var nr=Math.abs(l-u)+Math.abs(l)+Math.abs(m-v)+Math.abs(m)+Math.abs(n-w)+Math.abs(n);
+        var g=Math.pow(be,nr)*d0/d, i=Math.floor(t), fr=t-i;
+        ir[i]+=g*(1-fr); ir[i+1]+=g*fr;
+      }
+      // 拡散音：Sabine の残響時間で減るノイズ。0.06〜0.1秒の反射と強さをそろえてつなぐ
+      var T60=0.161*V/(A*B[2]), e=0, t0=Math.floor(0.06*sr), t1=Math.floor(0.1*sr), i2;
+      for(i2=t0;i2<t1;i2++) e+=ir[i2]*ir[i2];
+      var lev=Math.sqrt(e/(t1-t0))*1.2;
+      for(i2=t0;i2<len;i2++){ var tt=(i2-t0)/sr, fade=Math.min(1,(i2-t0)/(t1-t0)), dk=Math.exp(-6.91*tt/T60);
+        ir[i2]=ir[i2]*(i2<t1?1-fade*0.5:0)+rnd()*lev*dk*fade; }
+      // 帯の範囲だけ通す（2次の低域・高域通過を2回ずつ）
+      function bq(x,type,f){ if(f<=0||f>=sr*0.45) return; var wv=2*Math.PI*f/sr, cs=Math.cos(wv), al=Math.sin(wv)/(2*0.7071), a0=1+al;
+        var b0=(type==="lp"?(1-cs)/2:(1+cs)/2)/a0, b1=(type==="lp"?(1-cs):-(1+cs))/a0, b2=b0, a1=-2*cs/a0, a2=(1-al)/a0, r2, k;
+        for(r2=0;r2<2;r2++){ var x1=0,x2=0,y1=0,y2=0; for(k=0;k<x.length;k++){ var yy=b0*x[k]+b1*x1+b2*x2-a1*y1-a2*y2; x2=x1;x1=x[k];y2=y1;y1=yy;x[k]=yy; } } }
+      bq(ir,"hp",B[0]); bq(ir,"lp",B[1]);
+      for(i2=0;i2<len;i2++) out[i2]+=ir[i2];
+    });
+    var fo=Math.floor(0.1*sr); for(var i3=len-fo;i3<len;i3++) out[i3]*=(len-i3)/fo;
+    return out;
+  }
+  function roomBus(a){
+    if(ROOM.ctx!==a||!ROOM.cv){
+      var y=roomIR(a.sampleRate), b=a.createBuffer(1,y.length,a.sampleRate); b.getChannelData(0).set(y);
+      ROOM.cv=a.createConvolver(); ROOM.cv.normalize=false; ROOM.cv.buffer=b;
+      ROOM.wet=a.createGain(); ROOM.cv.connect(ROOM.wet); ROOM.wet.connect(a.destination); ROOM.ctx=a;
+    }
+    ROOM.wet.gain.value=st.room===false?0:0.16;   // 部屋のマイクは太鼓の近くのマイクより 7dB ほど下
+    return ROOM.cv;
+  }
+  // 1台ぶん。at は ac の時刻、vol は強さ（キットを鳴らすときに少しずつ変える）
+  function smHit(a,d,b,at,vol){
     var s=a.createBufferSource(), g=a.createGain();
-    g.gain.value=d.kind==="kick"?0.95:d.kind==="snare"?0.7:0.8;
+    g.gain.value=(d.kind==="kick"?0.95:d.kind==="snare"?0.7:0.8)*(vol||1)*(st.room===false?1:0.9);
     s.buffer=b; s.connect(g); g.connect(a.destination);
+    if(st.room!==false){ try{ g.connect(roomBus(a)); }catch(e){} }
     s.start(at);
     SM.src.push(s);
     // 鳴らした音を叩きと読まないように、鳴り終わるまでマイクを止める
     mic.hold=Math.max(mic.hold||0,nowMs()+(at-a.currentTime+b.duration)*1000+300);
-    return at+b.duration;
+    return at+b.duration+(st.room===false?0:0.3);
   }
   function smEnd(end){
     var a=ctx();
@@ -2273,8 +2372,9 @@ function pmRender(o,sr){
     function go(){
       if(SM.pend!==tok) return;
       smBusy(btn,false); if(btn) btn.textContent="止める";
-      var e8=60/104/2, t0=a.currentTime+0.05, end=t0;
-      seq.forEach(function(q){ var b=got[q[0].d.id]; if(b) end=Math.max(end,smHit(a,q[0].d,b,t0+q[1]*e8)); });
+      // 人が叩くように、強さとタイミングを少しずつ揺らす（毎回同じ揺れ）
+      var e8=60/104/2, t0=a.currentTime+0.05, end=t0, VEL=[1,0.86,0.93,0.97,0.95,0.9,0.92,0.88,0.94,1], JIT=[0,0.004,-0.003,0.002,-0.002,0.003,-0.004,0.002,0.001,0];
+      seq.forEach(function(q,i){ var b=got[q[0].d.id]; if(b) end=Math.max(end,smHit(a,q[0].d,b,t0+q[1]*e8+JIT[i%10],VEL[i%10])); });
       smEnd(end);
     }
     if(!left){ smStop(); return; }
@@ -2849,6 +2949,11 @@ function pmRender(o,sr){
   /* ---------- elements ---------- */
   var E=function(i){return document.getElementById(i);};
   E("kitPly").addEventListener("click",function(){ smKit(this); });
+  E("smRoom").addEventListener("click",function(e){
+    var b=e.target.closest("button"); if(!b) return;
+    st.room=b.dataset.room==="1"; save(); render();
+    if(ROOM.wet) ROOM.wet.gain.value=st.room?0.16:0;
+  });
   var elKeys=E("keys"),elAccs=E("accs"),elPicked=E("picked"),elModes=E("modes"),
       elCards=E("cards"),elBand=E("band"),
       elCmpW=E("cmpWrap"),elCmp=E("cmp"),elKeyPane=E("keyPane"),elThm=E("thm"),
@@ -3535,7 +3640,8 @@ function pmRender(o,sr){
     var base=st.nudge===0&&stock&&((offs(st.live,st.mode)===0&&st.ser===2)||(offs(st.live,st.mode)===-2&&st.ser===1));
     elBand.innerHTML="";
     elBand.hidden=st.free;
-    E("kitPly").hidden=st.free;
+    E("kitPly").hidden=st.free; E("smRoom").hidden=st.free;
+    E("smRoom").querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-pressed",String((b.dataset.room==="1")===(st.room!==false))); });
     var tg=document.createElement("span");
     if(!st.free){
       tg.className="tag "+(base?"a":"b"); tg.textContent=base?"実測の基準":"算出";
@@ -4632,7 +4738,7 @@ function pmRender(o,sr){
   });
 
   // ウェブサイトとして置いた場合、新しい版が出ていれば自動で読み直す
-  var BUILD="20261212-225237";
+  var BUILD="20261213-014748";
 
   /* ---------- 音作りの輪 ---------- */
   // 三重の輪。外＝実音、中＝裏面、内＝打面。

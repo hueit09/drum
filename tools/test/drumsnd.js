@@ -111,7 +111,7 @@ async function preset(p, pre) {
   let s1 = await p.evaluate(() => window.__st);
   const on = await p.evaluate(() => document.querySelector('#cards .card:nth-child(3) button.pv').classList.contains('on'));
   say(s1 - s0 === 1 && on, `テンタムの実音を押す：${s1 - s0}打鳴る、押した表示 ${on}`);
-  await p.waitForTimeout(2400);
+  await p.waitForTimeout(4200);   // 余韻 3 秒＋部屋の響き
   const off = await p.evaluate(() => !document.querySelector('#cards .card:nth-child(3) button.pv').classList.contains('on'));
   say(off, '鳴り終わると押した表示が消える');
   s0 = await p.evaluate(() => window.__st);
@@ -130,8 +130,26 @@ async function preset(p, pre) {
   say(sp3 - sp2 === 9, `鳴っている途中でチューナーへ移ると止まる：${sp3 - sp2}打を止めた`);
   await L.tab(p, 'recipe');
   // 鳴らし終わるまで待ってから、ボタンが元に戻るか
-  await p.click('#kitPly'); await p.waitForTimeout(7000);
+  await p.click('#kitPly'); await p.waitForTimeout(9000);
   say(await p.textContent('#kitPly') === '▶ キット全体を鳴らす', '鳴り終わるとボタンが元に戻る: ' + await p.textContent('#kitPly'));
+
+  // 2b) 試し打ちの響き：部屋／なし を切り替えられて、保存される。どちらでも鳴る
+  {
+    const pr = () => p.evaluate(() => [...document.querySelectorAll('#smRoom button')].map(b => b.dataset.room + ':' + b.getAttribute('aria-pressed')).join(' '));
+    const r0 = await pr();
+    await p.click('#smRoom [data-room="0"]'); await p.waitForTimeout(60);
+    const r1 = await pr(), saved = await p.evaluate(() => JSON.parse(localStorage.getItem('tuning4')).room);
+    const n0 = await p.evaluate(() => window.__st);
+    await p.click('#cards .card:nth-child(2) button.pv');
+    await p.waitForFunction(n => window.__st > n, n0, { timeout: 8000 }).catch(() => { });
+    const n1 = await p.evaluate(() => window.__st);
+    await p.click('#smRoom [data-room="1"]'); await p.waitForTimeout(60);
+    await p.click('#cards .card:nth-child(2) button.pv');
+    await p.waitForFunction(n => window.__st > n, n1, { timeout: 8000 }).catch(() => { });
+    const n2 = await p.evaluate(() => window.__st), r2 = await pr();
+    say(r0 === '1:true 0:false' && r1 === '1:false 0:true' && saved === false && n1 - n0 === 1 && n2 - n1 === 1 && r2 === r0,
+      `響きの切り替え：はじめ「${r0}」→ なし「${r1}」（保存 ${saved}）で鳴る ${n1 - n0}、部屋に戻して鳴る ${n2 - n1}`);
+  }
 
   // 3) −／＋：張れない高さへは進めない（例：10" タムで 160Hz 以下は出ない）
   for (const [pre, k, idx] of [['heritage', 6, 3], ['heritage', 0, 6], ['std1', 6, 1], ['std1', 0, 2], ['heritage', 11, 4]]) {
