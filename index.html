@@ -349,6 +349,19 @@ header{display:flex;align-items:center;gap:12px;padding-block:10px 8px}
 .hgtw{padding:12px 15px 13px;margin-bottom:11px}
 .hgtw .vob small b{font-weight:700;color:var(--off)}
 .hgtw .vob[aria-pressed="true"] small b{color:inherit}
+.hgtw .vob:disabled{opacity:.42;cursor:default}
+.hgtw .vob:disabled:active{transform:none}
+/* 試し打ち。実音の表示そのものがボタン */
+button.pv{background:none;border:0;padding:4px 4px;margin:-4px -4px;color:inherit;font:inherit;text-align:right;cursor:pointer;border-radius:10px;-webkit-tap-highlight-color:transparent;transition:transform .13s var(--ease),background .2s}
+button.pv:active:not(:disabled){transform:scale(.95);background:var(--sunk)}
+button.pv:disabled{cursor:default}
+.pvh{font-style:normal;font-family:var(--mono);font-size:10.5px;font-weight:700;color:var(--acc);letter-spacing:.02em;white-space:nowrap}
+button.pv.on .pvh{opacity:.55}
+.kitply{display:block;width:100%;min-height:44px;margin:0 0 11px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--fg);font-size:13px;font-weight:700;letter-spacing:.02em;box-shadow:var(--sh);transition:transform .13s var(--ease),background .2s,color .2s}
+.kitply:active{transform:scale(.97)}
+.kitply.on{background:var(--acc);color:var(--acc-fg);border-color:var(--acc)}
+.whply{max-width:300px;margin:0}
+.warn.fixd{background:var(--sunk);color:var(--dim)}
 .cards{display:grid;gap:9px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:14px 15px;display:grid;gap:12px;box-shadow:var(--sh)}
 .card.gap{margin-top:12px}
@@ -945,6 +958,7 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
         <div class="segs" id="hgts" role="group" aria-label="タムの高さ"></div>
       </div>
     </div>
+    <button class="kitply" id="kitPly" type="button" data-lbl="▶ キット全体を鳴らす">▶ キット全体を鳴らす</button>
     <div class="cards" id="cards"></div>
     <div id="cmpWrap" hidden>
       <div class="cap" style="margin:24px 0 8px 3px">キー比較 ／ 打面ラグ値</div>
@@ -1062,8 +1076,10 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
       <div class="shead"><b id="whName">—</b><button class="shut" id="whClose" type="button" aria-label="閉じる">×</button></div>
       <svg class="wh" id="whSvg" viewBox="0 0 240 240" role="group" aria-label="音作りの輪"></svg>
       <div class="whv" id="whVals"></div>
+      <button class="kitply whply" id="whPly" type="button">▶ この音を聴く</button>
       <p class="snote">外側の輪＝実音。回すと太鼓ごと移調します。<br>
-        中間＝裏面、中心＝打面。ここを回すと実音を保ったまま表裏の開きだけ変わります。</p>
+        中間＝裏面、中心＝打面。ここを回すと実音を保ったまま表裏の開きだけ変わります。<br>
+        回して離すとその高さで鳴ります。張れない高さの目盛りは出していません。</p>
     </div>
   </div>
 
@@ -1240,6 +1256,16 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
         <p>スネアの表裏だけは、どの音作りでも早見表の値から動かしていません。実際に張って詰めた数字なので、そこは基準として置いています。</p>
         <p><strong>キットの保存。</strong>口径・深さ・ラグ数・本数をまとめて名前で覚えられます。「街スタ」「Heritage」のように分けておけば、場所ごとに呼び戻すだけで済みます。12件まで、同じ名前は上書きです。消すときは × を2回押します。</p>
         <p><strong>測定値はキットごとに覚えます。</strong>プリセットや保存したキットを切り替えると、その時点の測定値と補正は元のキットの分としてしまわれ、戻ってくればそのまま出てきます。街スタで測った値が Heritage に混ざることはありません。まとめて消したいときは「測定値を全消去」を使ってください。</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>試し打ちと張れない高さ</summary>
+      <div class="bd">
+        <p>レシピの各ドラムの<strong>「実音」の表示を押すと</strong>、その高さで太鼓らしい音が鳴ります。キックはビーターの当たり、スネアはスナッピー入りです。<strong>「キット全体を鳴らす」</strong>は、キックとスネアのあとタムを高い順に回し、キックで締めます。もう一度押すと止まります。音作りの輪は、回して離すとその高さで鳴ります。</p>
+        <p>音は端末の中で作った合成音です。いちばん下の音（実音）はレシピの値どおりで、TAUT の実音モードで読み直して ±10セント以内に入ることを確かめています。上の倍音は円形の膜の振動の比で並べ、叩いた直後に少し高く出てすぐ落ち着くところも入れてあります。ヘッドの種類・胴の材質・ミュートの違いまでは出ないので、「この高さだとこう聞こえる」を比べるためのものと考えてください。キックとスネアの実音はもともと参考値なので、聞こえ方も参考です。</p>
+        <p><strong>張れない高さは選べません。</strong>タムは口径の目安（「口径と深さ」の帯）から、打面で3半音、裏面で7半音より外を張れない高さとしています。たとえば 10" なら打面 165–329 Hz の外です。キックは打面 44–120 Hz、スネアは 140–480 Hz を大まかな枠にしています。この外になる −／＋、表裏の差、タムの高さの段、音作りの輪の目盛りは、押せないか、はじめから出てきません。</p>
+        <p>キーを変えて、選んでいた高さが張れなくなったときは、張れるいちばん近い高さで出して<strong>「寄せています」</strong>と書きます。選んだ段は覚えているので、キーを戻せば元の高さに戻ります。帯の中でも端に近いときは、これまでどおり「張力低め／高め」の注意が出ます。</p>
       </div>
     </details>
 
@@ -1698,18 +1724,71 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
   }
   // 実音の実測から逆算した、そのドラム固有の R。無ければ早見表の 1.73
   function rOf(d){ return (d.rcal>=1.40&&d.rcal<=2.10)?d.rcal:R; }
-  function calc(ki,mode,ser,nudge,d){
+  function calcRaw(ki,mode,ser,nudge,d){
     var b=baseFund(ser,d);
     // 曲から読んだ実音を入れてある太鼓は、キーや列に関係なくその高さで張る
     var f=d.fx>0?d.fx:b*Math.pow(2,(offs(ki,mode)+nudge+scaleShift(b,GB,d.deg||0))/12);
     var g=f*rOf(d), h=Math.pow(2,d.iv/24);
     return {top:Math.round(g/h),bot:Math.round(g*h),fund:f};
   }
+  // 明らかに張れない高さ。早見表の口径別の帯（打面）から3半音外は、ヘッドがたるむか
+  // 締めすぎで、太鼓として鳴らない。裏面は合わせ方の幅が広いので7半音まで見る。
+  // キックとスネアは早見表が無いので、打面ラグの大まかな上限・下限だけ（どのキーの基準レシピも収まる幅）
+  var HARD_T=3, HARD_B=7;
+  function hardBand(d){
+    var r;
+    if(d.kind==="tom"){
+      r=rangeFor(d.dia); if(!r) return null;
+      return {t:[r[0]*Math.pow(2,-HARD_T/12),r[1]*Math.pow(2,HARD_T/12)],
+              b:[r[0]*Math.pow(2,-HARD_B/12),r[1]*Math.pow(2,HARD_B/12)]};
+    }
+    if(d.kind==="kick") return {t:[44,120]};
+    if(d.kind==="snare") return {t:[140,480]};
+    return null;
+  }
+  function usable(d,c){
+    var b=hardBand(d); if(!b||!c) return true;
+    if(c.top<b.t[0]-0.5||c.top>b.t[1]+0.5) return false;
+    if(b.b&&(c.bot<b.b[0]-0.5||c.bot>b.b[1]+0.5)) return false;
+    return true;
+  }
+  // 張れる帯からどれだけ外れているか（0＝帯の中）。外れている所から戻る向きかを見るのに使う
+  function hardDist(d,c){
+    var b=hardBand(d); if(!b||!c) return 0;
+    function o(v,r){ return v<r[0]-0.5?Math.log(r[0]/v):v>r[1]+0.5?Math.log(v/r[1]):0; }
+    return o(c.top,b.t)+(b.b?o(c.bot,b.b):0);
+  }
+  // d を一時的に変えて計算し、元に戻す（太鼓の並び順を使うので複製はできない）
+  function rawWith(ki,mode,ser,nudge,d,ch){
+    var keep={deg:d.deg,iv:d.iv,fx:d.fx}, k, c;
+    for(k in ch){ if(ch[k]===undefined) delete d[k]; else d[k]=ch[k]; }
+    c=calcRaw(ki,mode,ser,nudge,d);
+    for(k in keep){ if(keep[k]===undefined) delete d[k]; else d[k]=keep[k]; }
+    return c;
+  }
+  function tryD(d,ch){ return rawWith(st.live,st.mode,st.ser,st.nudge,d,ch); }
+  // 選んだ高さが、キーを変えたなどで張れない高さになったら、張れるいちばん近い段で張る。
+  // 選んだ段そのものは覚えておくので、キーを戻せば元の高さに戻る
+  function calc(ki,mode,ser,nudge,d){
+    var c=calcRaw(ki,mode,ser,nudge,d);
+    if(st.free||d.fx>0||usable(d,c)) return c;
+    var g=d.deg||0, ivs=[d.iv], di=dfltIv(d), j, x, best=null, bc=null, c2;
+    if(d.iv!==di) ivs.push(di);
+    for(j=0;j<ivs.length&&!bc;j++){
+      for(x=-7;x<=7;x++){
+        c2=rawWith(ki,mode,ser,nudge,d,{deg:x,iv:ivs[j]});
+        if(!usable(d,c2)) continue;
+        if(best===null||Math.abs(x-g)<Math.abs(best-g)||(Math.abs(x-g)===Math.abs(best-g)&&Math.abs(x)<Math.abs(best))){ best=x; bc=c2; }
+      }
+      if(bc){ bc.moved=true; bc.deg=best; bc.iv=ivs[j]; }
+    }
+    return bc||c;
+  }
   function partsOf(ki,mode,ser,nudge){
     return st.drums.map(function(d){
       var c=calc(ki,mode,ser,nudge,d), r=d.kind==="tom"?rangeFor(d.dia):null, w=null;
       if(r){ if(c.top<r[0]*0.97) w={lo:1,lim:r[0]}; else if(c.top>r[1]*1.03) w={lo:0,lim:r[1]}; }
-      return {d:d,top:c.top,bot:c.bot,fund:c.fund,warn:w};
+      return {d:d,top:c.top,bot:c.bot,fund:c.fund,warn:w,moved:!!c.moved,edeg:c.deg,eiv:c.iv};
     });
   }
   // ある列にしたとき、実用レンジから外れる台数と、帯の中心からの離れ具合
@@ -1833,6 +1912,114 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
     v.os.forEach(function(o){o.start(n);});
     tone=v; mic.hold=nowMs()+450;
   }
+
+
+  /* ---------- 試し打ち：レシピの実音で、その太鼓らしい音を鳴らす ---------- */
+  // 膜の振動モード（円形膜のベッセル比）。いちばん下が実音。叩いた直後は少し高く出て
+  // すぐ落ち着くのも本物と同じにする（タムで半音の3〜6割）。キックはビーターで大きく曲がる
+  var SM_M=[1,1.594,2.136,2.296,2.653,2.918,3.156,3.501,3.600,3.652,4.060,4.154];
+  var SM={src:[],timer:0,btn:null,cache:{}};
+  function smRnd(s){ return function(){ s=(s*1103515245+12345)&0x7fffffff; return s/0x7fffffff*2-1; }; }
+  function smBq(x,sr,type,f,q){
+    var w=2*Math.PI*Math.min(f,sr*0.45)/sr, cs=Math.cos(w), al=Math.sin(w)/(2*q), b0,b1,b2;
+    if(type==="bp"){b0=al;b1=0;b2=-al;}
+    else {b0=(1+cs)/2;b1=-(1+cs);b2=b0;}          // hp
+    var a0=1+al,a1=-2*cs/a0,a2=(1-al)/a0,x1=0,x2=0,y1=0,y2=0,i,y;
+    b0/=a0;b1/=a0;b2/=a0;
+    for(i=0;i<x.length;i++){ y=b0*x[i]+b1*x1+b2*x2-a1*y1-a2*y2; x2=x1;x1=x[i];y2=y1;y1=y; x[i]=y; }
+    return x;
+  }
+  function smPk(x){ var m=0,i; for(i=0;i<x.length;i++) if(Math.abs(x[i])>m) m=Math.abs(x[i]); return m||1; }
+  function smSyn(kind,f,sr,dia,iv){
+    var P, dd;
+    if(kind==="kick") P={T:0.5,amp:[1,.4,.26,.16,.1,.07],gl:900,gt:0.014,nz:0.30,nzf:3500,nzq:0.8,nzt:0.005,wire:0};
+    else if(kind==="snare") P={T:0.45,amp:[1,.72,.56,.46,.4,.33,.27,.23,.19,.16,.13,.11],gl:70,gt:0.018,nz:0.35,nzf:2600,nzq:0.8,nzt:0.004,wire:0.85};
+    else { dd=Math.max(8,Math.min(18,dia||12));
+      // 大きい胴ほど長く鳴る。裏を低くするほど叩いた直後の下がり方が大きい
+      P={T:0.55+0.1*(dd-10),amp:[1,.5,.36,.28,.22,.18,.14,.12,.1,.08,.07,.06],gl:15+3*Math.max(0,-(iv||0)),gt:0.05,nz:0.22,nzf:2000,nzq:0.9,nzt:0.004,wire:0}; }
+    var dur=Math.min(2.4,P.T*1.2+0.15), n=Math.floor(sr*dur), body=new Float32Array(n),
+        r=smRnd(7+Math.round(f*10)), gf=new Float32Array(n), i, k, t;
+    for(i=0;i<n;i++) gf[i]=Math.pow(2,P.gl*Math.exp(-i/sr/P.gt)/1200);
+    for(k=0;k<P.amp.length;k++){
+      var ra=SM_M[k], fk=f*ra; if(fk>sr*0.42) break;
+      var dm=Math.exp(-6.908/(P.T*Math.pow(ra,-1.1))/sr), e=P.amp[k], ph=r()*Math.PI, w0=2*Math.PI*fk/sr;
+      for(i=0;i<n;i++){ ph+=w0*gf[i]; body[i]+=e*Math.sin(ph); e*=dm; }
+    }
+    var out=new Float32Array(n), bp=smPk(body);
+    for(i=0;i<n;i++) out[i]=body[i]/bp;
+    // スティック（キックはビーター）が当たる音
+    var m=Math.min(n,Math.floor(sr*0.05)), nz=new Float32Array(m), np;
+    for(i=0;i<m;i++) nz[i]=r()*Math.exp(-i/sr/P.nzt);
+    smBq(nz,sr,"bp",P.nzf,P.nzq); np=smPk(nz);
+    for(i=0;i<m;i++) out[i]+=P.nz*nz[i]/np;
+    // スナッピー
+    if(P.wire){
+      var wm=Math.min(n,Math.floor(sr*0.6)), w=new Float32Array(wm), wp;
+      for(i=0;i<wm;i++){ t=i/sr; w[i]=r()*(1-Math.exp(-t/0.0012))*Math.exp(-t/0.07); }
+      smBq(w,sr,"hp",1500,0.7); smBq(w,sr,"bp",4500,0.55); wp=smPk(w);
+      for(i=0;i<wm;i++) out[i]+=P.wire*w[i]/wp;
+    }
+    var a=Math.floor(sr*0.0008), fo=Math.floor(sr*0.04), g=0.9/smPk(out), v;
+    for(i=0;i<n;i++){ v=out[i]*g; if(i<a) v*=i/a; if(i>n-fo) v*=(n-i)/fo; out[i]=v; }
+    return out;
+  }
+  function smBuf(a,d,f){
+    var key=d.kind+"|"+f.toFixed(2)+"|"+d.dia+"|"+(d.iv||0)+"|"+a.sampleRate;
+    var b=SM.cache[key];
+    if(!b){
+      var x=smSyn(d.kind,f,a.sampleRate,d.dia,d.iv);
+      b=a.createBuffer(1,x.length,a.sampleRate); b.getChannelData(0).set(x);
+      SM.cache[key]=b;
+    }
+    return b;
+  }
+  function smStop(){
+    SM.src.forEach(function(s){ try{s.stop();}catch(e){} });
+    SM.src=[];
+    if(SM.timer){ clearTimeout(SM.timer); SM.timer=0; }
+    if(SM.btn){ SM.btn.classList.remove("on"); if(SM.btn.dataset.lbl) SM.btn.textContent=SM.btn.dataset.lbl; SM.btn=null; }
+  }
+  // 1台ぶん。at は ac の時刻（省略で今）
+  function smHit(a,d,f,at,vol){
+    var b=smBuf(a,d,f), s=a.createBufferSource(), g=a.createGain();
+    g.gain.value=(d.kind==="kick"?0.95:d.kind==="snare"?0.7:0.8)*(vol||1);
+    s.buffer=b; s.connect(g); g.connect(a.destination);
+    s.start(at);
+    SM.src.push(s);
+    // 鳴らした音を叩きと読まないように、鳴り終わるまでマイクを止める
+    mic.hold=Math.max(mic.hold||0,nowMs()+(at-a.currentTime+b.duration)*1000+300);
+    return at+b.duration;
+  }
+  function smPlay(d,f,btn){
+    var a=ctx(); if(!a||!(f>0)) return;
+    smStop(); stopTone();
+    var end=smHit(a,d,f,a.currentTime+0.02);
+    if(btn){ SM.btn=btn; btn.classList.add("on"); }
+    SM.timer=setTimeout(function(){ SM.timer=0; SM.src=[]; if(SM.btn){ SM.btn.classList.remove("on"); SM.btn=null; } },
+      Math.max(200,(end-a.currentTime)*1000));
+  }
+  // キット全体：キック・スネアの4つ打ちのあと、タムを高い順に回してキックで締める
+  function smKit(btn){
+    var a=ctx(); if(!a) return;
+    if(SM.btn===btn&&SM.timer){ smStop(); return; }
+    smStop(); stopTone();
+    var ps=partsOf(st.live,st.mode,st.ser,st.nudge), k=null, s=null, ts=[];
+    ps.forEach(function(p){
+      if(!(p.fund>0)) return;
+      if(p.d.kind==="kick"&&!k) k=p; else if(p.d.kind==="snare"&&!s) s=p; else if(p.d.kind==="tom") ts.push(p);
+    });
+    ts.sort(function(x,y){ return y.fund-x.fund; });
+    var e8=60/104/2, t0=a.currentTime+0.05, seq=[], end=t0;
+    if(k) seq.push([k,0]); if(s) seq.push([s,1]); if(k) seq.push([k,2]); if(s) seq.push([s,3]);
+    ts.forEach(function(p,i){ seq.push([p,4+i]); });
+    if(k) seq.push([k,4+ts.length]);
+    seq.forEach(function(q){ end=Math.max(end,smHit(a,q[0].d,q[0].fund,t0+q[1]*e8)); });
+    if(btn){ SM.btn=btn; btn.dataset.lbl=btn.dataset.lbl||btn.textContent; btn.textContent="止める"; btn.classList.add("on"); }
+    SM.timer=setTimeout(function(){ SM.timer=0; SM.src=[]; if(SM.btn){ SM.btn.classList.remove("on"); SM.btn.textContent=SM.btn.dataset.lbl; SM.btn=null; } },
+      Math.max(200,(end-a.currentTime)*1000));
+  }
+  // 検証用：作った音をそのまま取り出せるように（画面からは使わない）
+  window.__tautSyn=smSyn;
 
   /* ---------- mic（ウェブサイトとして開いたときのみ） ---------- */
   var mic={on:false,stream:null,src:null,an:null,buf:null,raf:0,last:0,floor:0.002,hold:0,loudT:0,
@@ -2396,6 +2583,7 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
 
   /* ---------- elements ---------- */
   var E=function(i){return document.getElementById(i);};
+  E("kitPly").addEventListener("click",function(){ smKit(this); });
   var elKeys=E("keys"),elAccs=E("accs"),elPicked=E("picked"),elModes=E("modes"),
       elCards=E("cards"),elBand=E("band"),
       elCmpW=E("cmpWrap"),elCmp=E("cmp"),elKeyPane=E("keyPane"),elThm=E("thm"),
@@ -2537,7 +2725,7 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
   // 画面の切り替えは必ずここを通す。以前はタブ以外（レシピの「合わせる」など）から
   // チューナーに入るとマイクが止まったままで、叩いても反応しなかった
   function setView(v){
-    st.view=v; stopTone(); drumStop(); edit=null;
+    st.view=v; stopTone(); drumStop(); smStop(); edit=null;
     // チューナーはマイクで聴くので、クリックが鳴っているとそれを拾ってしまう
     if(v==="tune") metStop();
     if(v!=="tune") micPause();
@@ -3082,6 +3270,7 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
     var base=st.nudge===0&&stock&&((offs(st.live,st.mode)===0&&st.ser===2)||(offs(st.live,st.mode)===-2&&st.ser===1));
     elBand.innerHTML="";
     elBand.hidden=st.free;
+    E("kitPly").hidden=st.free;
     var tg=document.createElement("span");
     if(!st.free){
       tg.className="tag "+(base?"a":"b"); tg.textContent=base?"実測の基準":"算出";
@@ -3142,7 +3331,8 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
       ch.appendChild(cn);
 
       var pw=document.createElement("div"); pw.className="pitch";
-      var pv=document.createElement("div"); pv.className="pv";
+      // 実音の表示を押すと、その高さで太鼓らしい音が鳴る
+      var pv=document.createElement("button"); pv.type="button"; pv.className="pv";
       var fn=noteOf(p.fund,flat);
       var mf=st.meas[d.id+"|fund"];
       var pb=document.createElement("b");
@@ -3160,12 +3350,30 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
         ps2.textContent="予測比 "+(ce2>0?"+":ce2<0?"−":"±")+Math.abs(ce2)+"¢";
       } else ps.textContent=st.free?"未測定":p.fund.toFixed(1)+" Hz"+(d.kind!=="tom"?" 参考":"");
       pv.appendChild(pb); pv.appendChild(ps); if(ps2) pv.appendChild(ps2);
+      var hear=document.createElement("i"); hear.className="pvh";
+      hear.textContent=mf>0?"▶ レシピの音":"▶ 聴く";
+      pv.appendChild(hear);
+      pv.disabled=st.free||!(p.fund>0); hear.hidden=pv.disabled;
+      pv.setAttribute("aria-label",d.name+"のレシピの音を聴く（"+(fn?fn.name:"")+"）");
+      pv.addEventListener("click",function(){ smPlay(d,p.fund,pv); });
       var stp=document.createElement("div"); stp.className="step";
       [["−",-1],["＋",1]].forEach(function(o){
         var b=document.createElement("button");
         b.type="button"; b.textContent=o[0];
         b.setAttribute("aria-label",d.name+"の実音を"+(o[1]>0?"上げる":"下げる"));
+        // 押した先が張れない高さなら押せなくする。いまが張れない高さなら、戻る向きだけ押せる
+        if(!st.free){
+          var nx=d.fx>0?tryD(d,{fx:Math.round(Math.max(20,Math.min(500,d.fx*Math.pow(2,o[1]/12)))*10)/10})
+                       :tryD(d,{deg:Math.max(-7,Math.min(7,(p.moved?p.edeg:(d.deg||0))+o[1])),iv:p.moved?p.eiv:d.iv});
+          var same=Math.abs(nx.fund-p.fund)<0.01, dn=hardDist(d,nx), dc=hardDist(d,p);
+          if(same||(dn>0&&dn>=dc)){
+            b.disabled=true;
+            b.setAttribute("aria-label",d.name+"の実音を"+(o[1]>0?"上げる":"下げる")+"（これ以上は張れない高さ）");
+          }
+        }
         b.addEventListener("click",function(){
+          // 張れる所へ寄せて表示していたなら、その表示の高さから動かす
+          if(p.moved&&!(d.fx>0)){ d.deg=p.edeg; d.iv=p.eiv; }
           // 曲から読んだ高さで張っている太鼓は、半音ずつ動かす
           if(d.fx>0) d.fx=Math.round(Math.max(20,Math.min(500,d.fx*Math.pow(2,o[1]/12)))*10)/10;
           else d.deg=Math.max(-7,Math.min(7,(d.deg||0)+o[1]));
@@ -3250,16 +3458,24 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
       var lb=document.createElement("label"); lb.textContent="表裏の差";
       lb.setAttribute("for","iv-"+d.id);
       var sel=document.createElement("select"); sel.id="iv-"+d.id;
+      var civ=p.moved?p.eiv:d.iv;
       var opts=IVO.slice(),has=false,j;
-      for(j=0;j<opts.length;j++) if(opts[j][0]===d.iv) has=true;
-      if(!has) opts.unshift([d.iv,"既定 "+ivName(d.iv)]);
+      for(j=0;j<opts.length;j++) if(opts[j][0]===civ) has=true;
+      if(!has) opts.unshift([civ,"既定 "+ivName(civ)]);
+      // 表か裏が張れない高さになる差は出さない
+      if(!st.free) opts=opts.filter(function(o){
+        return o[0]===civ||usable(d,tryD(d,{iv:o[0],deg:p.moved?p.edeg:d.deg}));
+      });
       opts.forEach(function(o){
         var op=document.createElement("option");
         op.value=String(o[0]); op.textContent=o[1];
-        if(o[0]===d.iv) op.selected=true;
+        if(o[0]===civ) op.selected=true;
         sel.appendChild(op);
       });
-      sel.addEventListener("change",function(){d.iv=parseFloat(sel.value);save();render();});
+      sel.addEventListener("change",function(){
+        if(p.moved&&!(d.fx>0)) d.deg=p.edeg;
+        d.iv=parseFloat(sel.value); save(); render();
+      });
       // 音を作るを輪に移したので、選択と「合わせる」が1行に収まる
       var go=document.createElement("button");
       go.type="button"; go.className="go"; go.textContent="合わせる";
@@ -3272,7 +3488,22 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
       cf.appendChild(lb); cf.appendChild(sel); cf.appendChild(go);
       card.appendChild(cf);
 
-      if(p.warn){
+      var hard=!st.free&&!usable(d,p);
+      if(hard){
+        var hw=document.createElement("div"); hw.className="warn hard";
+        var hb=document.createElement("b"); hb.textContent="張れない高さ";
+        var ht=document.createElement("span");
+        ht.textContent=(d.kind==="tom"?d.dia+'" のタム':d.name)+"では、ヘッドがたるむか締めすぎになる高さです。"
+          +(hardDist(d,{top:p.top*1.01,bot:p.bot*1.01})<hardDist(d,p)?"＋":"−")+"で戻してください。";
+        hw.appendChild(hb); hw.appendChild(ht); card.appendChild(hw);
+      } else if(p.moved){
+        var fw=document.createElement("div"); fw.className="warn fixd";
+        var fb=document.createElement("b"); fb.textContent="寄せています";
+        var ft=document.createElement("span");
+        ft.textContent="このキーでは選んだ高さが張れないので、張れるいちばん近い高さにしています。";
+        fw.appendChild(fb); fw.appendChild(ft); card.appendChild(fw);
+      }
+      if(p.warn&&!hard){
         var w=document.createElement("div"); w.className="warn";
         var wb=document.createElement("b"); wb.textContent=p.warn.lo?"張力低め":"張力高め";
         var wt=document.createElement("span");
@@ -3314,10 +3545,11 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
     var cur=null, same=true;
     ts.forEach(function(d,i){ if(i===0) cur=d.deg|0; else if((d.deg|0)!==cur) same=false; if(d.fx>0) same=false; });
     HGT.forEach(function(h){
-      var out=0, a=null, z=null;
+      var out=0, a=null, z=null, ng=0;
       ts.forEach(function(d,i){
         var keep=d.deg, kfx=d.fx; d.deg=h[0]; delete d.fx;
-        var c=calc(st.live,st.mode,st.ser,st.nudge,d); d.deg=keep; if(kfx>0) d.fx=kfx;
+        var c=calcRaw(st.live,st.mode,st.ser,st.nudge,d); d.deg=keep; if(kfx>0) d.fx=kfx;
+        if(!usable(d,c)) ng++;
         var r=rangeFor(d.dia);
         if(r&&(c.top<r[0]*0.97||c.top>r[1]*1.03)) out++;
         var n=noteOf(c.fund,flat);
@@ -3329,13 +3561,19 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
       var s=document.createElement("small");
       s.textContent=(a?a.name:"—")+(ts.length>1&&z?" → "+z.name:"");
       b.appendChild(t); b.appendChild(s);
-      if(out){
+      // 張れない高さになるタムが出る段は選べなくする
+      if(ng){
+        var nw=document.createElement("small"), nb=document.createElement("b");
+        nb.textContent="張れない "+ng+"台"; nw.appendChild(nb); b.appendChild(nw);
+        b.disabled=true;
+      } else if(out){
         var w=document.createElement("small"), wb=document.createElement("b");
         wb.textContent="目安の外 "+out+"台"; w.appendChild(wb); b.appendChild(w);
       }
       b.setAttribute("aria-pressed",(same&&cur===h[0])?"true":"false");
-      b.setAttribute("aria-label","タムの高さ "+h[1]+" "+s.textContent+(out?" 目安の外 "+out+"台":""));
+      b.setAttribute("aria-label","タムの高さ "+h[1]+" "+s.textContent+(ng?" 張れない "+ng+"台":out?" 目安の外 "+out+"台":""));
       b.addEventListener("click",function(){
+        if(ng) return;
         ts.forEach(function(d){ d.deg=h[0]; delete d.fx; });
         save(); render();
       });
@@ -4129,7 +4367,7 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
   });
 
   // ウェブサイトとして置いた場合、新しい版が出ていれば自動で読み直す
-  var BUILD="20261128-193053";
+  var BUILD="20261212-192025";
 
   /* ---------- 音作りの輪 ---------- */
   // 三重の輪。外＝実音、中＝裏面、内＝打面。
@@ -4157,14 +4395,17 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
   function wheelOpen(d){
     WH.d=d; elWhSheet.hidden=false; whDraw();
   }
-  function wheelClose(){ elWhSheet.hidden=true; WH.d=null; }
+  function wheelClose(){ elWhSheet.hidden=true; WH.d=null; smStop(); }
 
   function whDraw(){
     var d=WH.d; if(!d) return;
     var degs=degList(), ivs=ivList();
-    var di=degs.indexOf(d.deg||0); if(di<0){ di=degs.indexOf(0); }
-    var ii=ivs.indexOf(d.iv); if(ii<0) ii=ivs.indexOf(0);
     var c=calc(st.live,st.mode,st.ser,st.nudge,d);
+    var cd=c.moved?c.deg:(d.deg||0), ci=c.moved?c.iv:d.iv;
+    var di=degs.indexOf(cd); if(di<0){ di=degs.indexOf(0); }
+    var ii=ivs.indexOf(ci); if(ii<0) ii=ivs.indexOf(0);
+    // 張れない高さになる目盛りは描かない（選べない）
+    var ok=whOk(d,c);
     var flat=!!FLATK[rootOf(st.live,st.mode)];
     var p=[],i,t,q;
     var COL=[cssv("--acc"),cssv("--bot"),cssv("--top")];
@@ -4176,9 +4417,10 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
         +'" stroke-width="'+WH_W+'" stroke-linecap="round"/>');
     }
     // 目盛り
-    function ticks(ri,n,sel,col){
+    function ticks(ri,n,sel,col,okk){
       var out=[],k,a,b;
       for(k=0;k<n;k++){
+        if(k!==sel&&okk&&!okk[k]) continue;
         t=n>1?k/(n-1):0.5;
         a=whPt(WH_R[ri]-WH_W/2+4,t); b=whPt(WH_R[ri]+WH_W/2-4,t);
         out.push('<path class="seg" d="M'+a.x.toFixed(1)+' '+a.y.toFixed(1)+'L'+b.x.toFixed(1)+' '+b.y.toFixed(1)
@@ -4191,9 +4433,9 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
       out.push('<circle class="knob" cx="'+q.x.toFixed(1)+'" cy="'+q.y.toFixed(1)+'" r="5.5" fill="'+col+'"/>');
       return out.join("");
     }
-    p.push(ticks(0,degs.length,di,COL[0]));
-    p.push(ticks(1,ivs.length,ii,COL[1]));
-    p.push(ticks(2,ivs.length,ivs.length-1-ii,COL[2]));   // 内は裏の鏡
+    p.push(ticks(0,degs.length,di,COL[0],ok.deg));
+    p.push(ticks(1,ivs.length,ii,COL[1],ok.iv));
+    p.push(ticks(2,ivs.length,ivs.length-1-ii,COL[2],ok.iv.slice().reverse()));   // 内は裏の鏡
     // 中心：実際にラグで出す値
     p.push('<circle cx="120" cy="120" r="30" fill="'+cssv("--sunk")+'"/>');
     p.push('<text x="120" y="117" text-anchor="middle" font-size="21" font-weight="800" fill="'
@@ -4228,18 +4470,47 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
     for(var i=0;i<3;i++) if(Math.abs(rad-WH_R[i])<=WH_W/2+7) return i;
     return -1;
   }
+  // 輪の各目盛りが張れる高さか。外＝実音の段（いまの表裏の差で）、中・内＝表裏の差（いまの段で）
+  function whOk(d,c){
+    var degs=degList(), ivs=ivList(), cd=c.moved?c.deg:(d.deg||0), ci=c.moved?c.iv:d.iv;
+    if(st.free) return {deg:degs.map(function(){return true;}),iv:ivs.map(function(){return true;})};
+    return {
+      deg:degs.map(function(x){ return usable(d,tryD(d,{deg:x,iv:ci,fx:undefined})); }),
+      iv:ivs.map(function(v){ return usable(d,tryD(d,{iv:v,deg:cd})); })
+    };
+  }
+  // 指で指した目盛りが張れない高さなら、張れるいちばん近い目盛りにする
+  function whNear(k,okk){
+    if(okk[k]) return k;
+    for(var r=1;r<okk.length;r++){
+      if(k-r>=0&&okk[k-r]) return k-r;
+      if(k+r<okk.length&&okk[k+r]) return k+r;
+    }
+    return -1;
+  }
   function whSet(ring,t){
     var d=WH.d; if(!d) return;
     var degs=degList(), ivs=ivList(), k;
+    var c=calc(st.live,st.mode,st.ser,st.nudge,d), ok=whOk(d,c);
+    // 寄せて表示していたなら、表示どおりの値から動かす
+    if(c.moved&&!(d.fx>0)){ d.deg=c.deg; d.iv=c.iv; }
     if(ring===0){
-      k=Math.round(t*(degs.length-1));
-      if(d.deg!==degs[k]||d.fx>0){ d.deg=degs[k]; delete d.fx; save(); whDraw(); render(); }
+      k=whNear(Math.round(t*(degs.length-1)),ok.deg); if(k<0) return;
+      if(d.deg!==degs[k]||d.fx>0){ d.deg=degs[k]; delete d.fx; WH.moved=true; save(); whDraw(); render(); }
     } else {
       k=Math.round(t*(ivs.length-1));
       if(ring===2) k=ivs.length-1-k;               // 内は裏の鏡
-      if(d.iv!==ivs[k]){ d.iv=ivs[k]; save(); whDraw(); render(); }
+      k=whNear(k,ok.iv); if(k<0) return;
+      if(d.iv!==ivs[k]){ d.iv=ivs[k]; WH.moved=true; save(); whDraw(); render(); }
     }
   }
+  // 輪を回して離したら、その高さで鳴らす
+  function whHear(){
+    var d=WH.d; if(!d) return;
+    var c=calc(st.live,st.mode,st.ser,st.nudge,d);
+    if(c.fund>0) smPlay(d,c.fund,E("whPly"));
+  }
+  E("whPly").addEventListener("click",whHear);
   elWhSvg.addEventListener("pointerdown",function(e){
     var f=whFrom(e), r=whRingOf(f.rad);
     if(r<0||f.inGap) return;
@@ -4254,6 +4525,7 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
   elWhSvg.addEventListener("pointerup",function(e){
     if(elWhSvg.releasePointerCapture&&elWhSvg.hasPointerCapture(e.pointerId))
       elWhSvg.releasePointerCapture(e.pointerId);
+    if(WH.moved){ WH.moved=false; whHear(); }
   });
   E("whClose").addEventListener("click",wheelClose);
   document.addEventListener("keydown",function(e){ if(e.key==="Escape"&&WH.d) wheelClose(); });
@@ -5588,6 +5860,7 @@ svg.hd .lis{pointer-events:none;transform-box:fill-box;transform-origin:center}
     // 画面を離れると、iPhone は音の予約が止まり途切れ途切れになる。止めておく
     try{ metStop(); }catch(e){}
     try{ drumStop(); }catch(e){}
+    try{ smStop(); }catch(e){}
   }
   document.addEventListener("visibilitychange",function(){
     if(document.hidden) appHidden(); else checkUpdate(true);

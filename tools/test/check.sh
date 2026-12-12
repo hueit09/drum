@@ -12,7 +12,9 @@ run "レシピ再現"        node recipe.js
 run "画面の崩れ"        node layout.js
 run "通し操作"          node flow.js
 run "マイクで読む"      node mic.js
-run "曲から"            node song.js
+# 曲の断片は他人の録音なのでリポジトリに無い。無いときは飛ばす（README のとおり）
+if [ -f fix/truth.json ]; then run "曲から"            node song.js; else echo "– 曲から  (音源 fix/ が無いので省略)"; fi
+run "試し打ち・張れない高さ" node drumsnd.js
 run "メトロノーム"      node met.js
 run "音価の長さ（録音）" env CASES='[[120,1],[90,3],[60,1,8,"dq",0],[80,1,4,"q",-5]]' node metlen.js
 [ -d ../sep/hyd/data/drumkits/GMRockKit ] && run "本物の太鼓の録音"  node realdrum.js
