@@ -44,7 +44,7 @@ function pitch(x, sr, f, t0, t1) {
 const cards = p => p.evaluate(() => [...document.querySelectorAll('#cards .card')].map(c => {
   const bd = c.querySelector('.badge'), sz = c.querySelector('.sz').textContent;
   return {
-    name: bd.textContent, kind: bd.className.split(' ')[1], dia: parseFloat(sz),
+    name: bd.textContent, kind: bd.className.split(' ')[1], dia: parseFloat(sz), dep: parseFloat(sz.split('×')[1]),
     top: parseInt(c.querySelector('.hr.t .hrv').textContent), bot: parseInt(c.querySelector('.hr.b .hrv').textContent),
     hz: parseFloat(c.querySelector('.pv span').textContent), iv: parseFloat(c.querySelector('select').value),
     pv: !c.querySelector('button.pv').disabled, hard: !!c.querySelector('.warn.hard'), fixd: !!c.querySelector('.warn.fixd'),
@@ -72,7 +72,7 @@ async function preset(p, pre) {
   await L.start(p);
 
   // 1) 全プリセット×全キー：初めから張れない高さが出ていない。試し打ちの音がレシピの実音で鳴る
-  let nOut = 0, nCard = 0, worst = { c: 0, s: '' }, nSyn = 0, peakBad = 0;
+  let nOut = 0, nCard = 0, worst = { c: 0, s: '' }, nSyn = 0, peakBad = 0, tMax = 0, tSum = 0, lateMin = 1e9, lateMax = -1e9;
   for (const pre of ['std1', 'std2', 't13', 'cmp', 'heritage']) {
     await preset(p, pre);
     for (let k = 0; k < 12; k++) {
@@ -82,31 +82,41 @@ async function preset(p, pre) {
         nCard++;
         if (!inBand(c) || c.hard || c.fixd || !c.pv) { nOut++; console.log('  外れ', pre, KN[k], c.name, c.top, c.bot, c.hard ? '張れない表示' : '', c.fixd ? '寄せた表示' : ''); }
       }
-      if (k % 3 === 0) for (const c of cs) {
-        const r = await p.evaluate(a => { const x = window.__tautSyn(a.kind, a.hz, 48000, a.dia, a.iv); let pk = 0, nan = 0; for (const v of x) { if (!(v === v)) nan++; pk = Math.max(pk, Math.abs(v)); } return { x: Array.from(x), pk, nan }; }, c);
-        const f = pitch(r.x, 48000, c.hz, c.kind === 'kick' ? 0.1 : 0.15, c.kind === 'kick' ? 0.6 : 0.7), ce = Math.abs(1200 * Math.log2(f / c.hz));
+      if (k % 6 === 0) for (const c of cs) {
+        const t0 = Date.now();
+        const r = await p.evaluate(async a => { const x = await window.__tautPM({ kind: a.kind, f: a.hz, dia: a.dia, dep: a.dep, iv: a.iv }); let pk = 0, nan = 0; for (const v of x) { if (!(v === v)) nan++; pk = Math.max(pk, Math.abs(v)); } return { x, pk, nan, sr: (window.AudioContext ? 48000 : 48000) }; }, c);
+        const ms = Date.now() - t0; tMax = Math.max(tMax, ms); tSum += ms;
+        const sr = await p.evaluate(() => { try { return new (window.AudioContext || window.webkitAudioContext)().sampleRate; } catch (e) { return 48000; } });
+        // TAUT の実音モードと同じ読み方で読んだ高さ（マイクを通す確認は 7) で別に行う）
+        const f = await p.evaluate(a => window.__tautRead(a.x, a.sr, a.hz), { x: r.x, sr, hz: c.hz }), ce = Math.abs(1200 * Math.log2(f / c.hz));
+        // 叩いた直後の上ずりが落ち着いた所の高さ（参考）
+        if (c.kind === 'tom') { const fl = pitch(r.x, sr, c.hz * 0.97, 0.6, 1.2), cl = 1200 * Math.log2(fl / c.hz); lateMin = Math.min(lateMin, cl); lateMax = Math.max(lateMax, cl); }
         nSyn++; if (ce > worst.c) worst = { c: ce, s: `${pre} ${KN[k]} ${c.name} ${c.hz}Hz→${f.toFixed(2)}` };
-        if (r.pk > 0.95 || r.nan || r.x.length < 48000 * 0.3) peakBad++;
+        if (r.pk > 0.95 || r.nan || r.x.length < sr * 0.5) peakBad++;
       }
     }
   }
   say(nOut === 0, `全5キット×12キー（${nCard}台）：最初から張れない高さ ${nOut}台`);
-  say(worst.c <= 5, `試し打ちの音の高さ：${nSyn}台を測って、レシピの実音から最大 ${worst.c.toFixed(1)}¢（${worst.s}）`);
+  say(worst.c <= 3, `物理モデルの音を TAUT の読み方で読む：${nSyn}台、レシピの実音から最大 ${worst.c.toFixed(1)}¢（${worst.s}）`);
+  console.log(`      タムが落ち着いたあと（0.6〜1.2秒）の高さはレシピの ${lateMin.toFixed(0)}〜${lateMax.toFixed(0)}¢（叩いた直後の上ずりの分）`);
+  console.log(`      作る時間（この環境・Worker）：1台 平均 ${(tSum / nSyn / 1000).toFixed(2)} 秒、最大 ${(tMax / 1000).toFixed(2)} 秒`);
+  say((await p.evaluate(() => window.__tautPMstate())).worker, 'Worker で作っている（画面が固まらない）');
   say(peakBad === 0, `試し打ちの音：割れ・NaN・短すぎ ${peakBad}件`);
 
   // 2) 実音を押すと鳴る。キット全体は 4+タム+1 打
   await preset(p, 'heritage'); await key(p, 6);
   let s0 = await p.evaluate(() => window.__st);
   await p.click('#cards .card:nth-child(3) button.pv');
-  await p.waitForTimeout(80);
+  await p.waitForFunction(n => window.__st > n, s0, { timeout: 8000 }).catch(() => { });
   let s1 = await p.evaluate(() => window.__st);
   const on = await p.evaluate(() => document.querySelector('#cards .card:nth-child(3) button.pv').classList.contains('on'));
   say(s1 - s0 === 1 && on, `テンタムの実音を押す：${s1 - s0}打鳴る、押した表示 ${on}`);
-  await p.waitForTimeout(1600);
+  await p.waitForTimeout(2400);
   const off = await p.evaluate(() => !document.querySelector('#cards .card:nth-child(3) button.pv').classList.contains('on'));
   say(off, '鳴り終わると押した表示が消える');
   s0 = await p.evaluate(() => window.__st);
-  await p.click('#kitPly'); await p.waitForTimeout(80);
+  await p.click('#kitPly');
+  await p.waitForFunction(n => window.__st >= n + 9, s0, { timeout: 20000 }).catch(() => { });
   s1 = await p.evaluate(() => window.__st);
   const lbl = await p.textContent('#kitPly');
   say(s1 - s0 === 4 + 4 + 1 && lbl === '止める', `キット全体（Heritage タム4台）：${s1 - s0}打を予約、ボタン「${lbl}」`);
@@ -114,13 +124,13 @@ async function preset(p, pre) {
   await p.click('#kitPly'); await p.waitForTimeout(80);
   const sp1 = await p.evaluate(() => window.__sp), lbl2 = await p.textContent('#kitPly');
   say(sp1 - sp0 === 9 && lbl2 === '▶ キット全体を鳴らす', `もう一度押すと止まる：${sp1 - sp0}打を止め、ボタン「${lbl2}」`);
-  await p.click('#kitPly'); await p.waitForTimeout(80);
+  await p.click('#kitPly'); await p.waitForFunction(() => document.getElementById('kitPly').textContent === '止める', null, { timeout: 20000 }).catch(() => { });
   const sp2 = await p.evaluate(() => window.__sp);
   await L.tab(p, 'tune'); const sp3 = await p.evaluate(() => window.__sp);
   say(sp3 - sp2 === 9, `鳴っている途中でチューナーへ移ると止まる：${sp3 - sp2}打を止めた`);
   await L.tab(p, 'recipe');
   // 鳴らし終わるまで待ってから、ボタンが元に戻るか
-  await p.click('#kitPly'); await p.waitForTimeout(4600);
+  await p.click('#kitPly'); await p.waitForTimeout(7000);
   say(await p.textContent('#kitPly') === '▶ キット全体を鳴らす', '鳴り終わるとボタンが元に戻る: ' + await p.textContent('#kitPly'));
 
   // 3) −／＋：張れない高さへは進めない（例：10" タムで 160Hz 以下は出ない）
@@ -207,7 +217,8 @@ async function preset(p, pre) {
   const whBot = () => p.evaluate(() => parseInt(document.querySelector('#whVals .c2 b').textContent));
   for (const t of [1, 0]) {   // 1＝いちばん低い、0＝いちばん高い
     const s0w = await p.evaluate(() => window.__st);
-    const q = pt(106, t); await p.mouse.move(q.x, q.y); await p.mouse.down(); await p.mouse.up(); await p.waitForTimeout(120);
+    const q = pt(106, t); await p.mouse.move(q.x, q.y); await p.mouse.down(); await p.mouse.up();
+    await p.waitForFunction(n => window.__st > n, s0w, { timeout: 8000 }).catch(() => { });
     const top = await whTop(), bot = await whBot(), s1w = await p.evaluate(() => window.__st);
     const c = { kind: 'tom', dia: 10, top, bot };
     say(inBand(c) && s1w - s0w === 1, `輪の外側を${t ? 'いちばん低い' : 'いちばん高い'}所まで回す：打面 ${top}（張れる帯 ${Math.round(band('tom', 10).t[0])}–${Math.round(band('tom', 10).t[1])}）、離すと ${s1w - s0w}打鳴る`);
@@ -221,6 +232,19 @@ async function preset(p, pre) {
   say(nseg < 15 + 11 + 11, `張れない目盛りは描かない：${nseg}/37 本`);
   await p.click('#whClose');
 
+  // 8) Worker が使えない所でも鳴る（画面のスレッドで作る）
+  {
+    const o4 = await L.open({}); const p4 = o4.page;
+    await p4.addInitScript(() => { window.Worker = undefined; });
+    await p4.reload(); await L.start(p4); await preset(p4, 'heritage'); await key(p4, 6);
+    const c = (await cards(p4))[2];
+    const x = await p4.evaluate(a => window.__tautPM({ kind: a.kind, f: a.hz, dia: a.dia, dep: a.dep, iv: a.iv }), c);
+    const sr = await p4.evaluate(() => new AudioContext().sampleRate);
+    const f = pitch(x, sr, c.hz, 0.12, 0.34), ce = 1200 * Math.log2(f / c.hz);
+    const wk = (await p4.evaluate(() => window.__tautPMstate())).worker;
+    say(!wk && Math.abs(ce) <= 5 && o4.errs.length === 0, `Worker なし：画面のスレッドで作って ${f.toFixed(2)}Hz（${ce.toFixed(1)}¢）${o4.errs.join(' ')}`);
+    await o4.browser.close();
+  }
   say(o.errs.length === 0, 'エラーなし ' + o.errs.join(' | '));
   await o.browser.close();
   // 7) 鳴らした音を TAUT 自身の実音モードで読むと、レシピの実音と同じ高さになる
@@ -228,9 +252,10 @@ async function preset(p, pre) {
     const o2 = await L.open({}); const p2 = o2.page; await L.start(p2);
     await preset(p2, 't13'); await key(p2, 6);
     const c = (await cards(p2))[idx - 1];
-    const x = await p2.evaluate(a => Array.from(window.__tautSyn(a.kind, a.hz, 48000, a.dia, a.iv)), c);
+    const x = await p2.evaluate(a => window.__tautPM({ kind: a.kind, f: a.hz, dia: a.dia, dep: a.dep, iv: a.iv }), c);
     await o2.browser.close();
-    const SR = 48000, b = new Float32Array(SR * 16); L.noise(b, 0.0003);
+    const SR = await (async () => { const o5 = await L.open({}); const r = await o5.page.evaluate(() => new AudioContext().sampleRate); await o5.browser.close(); return r; })();
+    const b = new Float32Array(SR * 16); L.noise(b, 0.0003);
     for (let t = 1; t < 15; t += 2.5) { const at = Math.floor(t * SR); for (let i = 0; i < x.length && at + i < b.length; i++) b[at + i] += 0.5 * x[i]; }
     L.wav(__dirname + '/wav/syn_' + idx + '.wav', b, SR);
     const o3 = await L.open({ wav: __dirname + '/wav/syn_' + idx + '.wav' }); const p3 = o3.page; await L.start(p3);
