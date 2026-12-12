@@ -1,4 +1,4 @@
-var C="taut-20261213-021617";
+var C="taut-20261213-030235";
 var SHELL=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png","fonts/archivo.woff2"];
 self.addEventListener("install",function(e){
   self.skipWaiting();
